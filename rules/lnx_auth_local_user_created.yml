@@ -6,7 +6,7 @@ description: >
     after gaining root so they keep access if the original credential is rotated.
     Accounts created with a nologin or false shell (typical for package-created service
     accounts) are excluded.
-author: detection-engineering-lab
+author: Noah Mills
 date: 2026-10-29
 references:
     - https://attack.mitre.org/techniques/T1136/001/

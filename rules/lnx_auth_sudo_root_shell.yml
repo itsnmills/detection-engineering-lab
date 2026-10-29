@@ -6,7 +6,7 @@ description: >
     root. This is how an attacker with a stolen sudo-capable account turns one privileged
     command into a persistent root session, and it also bypasses per-command sudo logging
     for everything typed afterwards.
-author: detection-engineering-lab
+author: Noah Mills
 date: 2026-10-29
 references:
     - https://attack.mitre.org/techniques/T1548/003/

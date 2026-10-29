@@ -5,7 +5,7 @@ description: >
     Five or more failed SSH password logins from the same source IP against the same host
     within two minutes.
     Typical of scripted password guessing (hydra, medusa, ncrack) against sshd.
-author: detection-engineering-lab
+author: Noah Mills
 date: 2026-10-29
 references:
     - https://attack.mitre.org/techniques/T1110/001/

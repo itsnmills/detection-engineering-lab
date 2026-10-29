@@ -6,7 +6,7 @@ description: >
     a (possibly just-created) account administrative rights is a common follow-up to
     initial access. Only the 'group' log line is matched; shadow-utils also writes a
     'shadow group' line for the same action, which is ignored to avoid duplicate alerts.
-author: detection-engineering-lab
+author: Noah Mills
 date: 2026-10-29
 references:
     - https://attack.mitre.org/techniques/T1098/007/

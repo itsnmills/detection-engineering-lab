@@ -1,18 +1,98 @@
 # detection-engineering-lab
 
-Five Sigma detection rules for Linux `auth.log`, each mapped to a MITRE ATT&CK technique,
-with malicious, benign and known-miss test samples per rule, written-down false positives, a
-scripted and reproducible attack simulation checked against a ground-truth file, and a pySigma
-pipeline that converts the rules to Splunk SPL.
-
-Everything except the optional conversion runs locally with Python 3 and PyYAML. No network, no real
-attack traffic, no root.
+Five Sigma detection rules for Linux `auth.log`, each mapped to a MITRE ATT&CK technique and tested with malicious, benign and known-miss samples.
+A scripted attack simulation checked against a ground-truth file shows the rules firing end to end, and a pySigma pipeline converts them to Splunk SPL.
+I built it to practise the full detection-engineering loop; everything but the optional conversion runs locally with Python 3 and PyYAML, with no network, no real attack traffic and no root.
 
 > **Scope, stated plainly.** The logs are synthetic: a script writes lines in the Debian/Ubuntu
 > `auth.log` format. I wrote both the rules and the attack, so "5 of 5 attack steps detected"
 > proves the pipeline works end to end, not that the rules would catch a real intruder on a
 > real host. The converted Splunk queries have **not been run on a Splunk instance**. See
 > [Limitations](#limitations).
+
+## At a glance
+
+- **5 alerting Sigma rules** (plus 1 building-block rule that only feeds the brute-force correlation), one rule per file in `rules/`
+- **5 ATT&CK techniques:** T1110.001, T1078.003, T1548.003, T1136.001, T1098.007
+- **24 unit tests** for the parser and the Sigma matcher
+- **14 test sample files:** 5 `malicious.log`, 5 `benign.log` and 4 `known_misses.log` (documented blind spots)
+- **Simulation:** 6 alerts on an 88-line synthetic `web01` log. 5 of 5 attack steps detected, 1 false positive (an admin's `sudo -i`, predicted in the rule's false-positive notes), 0 unparseable lines, 0 extraction gaps
+- **Splunk conversion:** all 5 rules convert with pySigma, but the queries have not been run on Splunk
+
+## Test output
+
+Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py`, with sigma-cli installed from `requirements-dev.txt`. Without sigma-cli, section 5 prints `SKIP` and the final line says so.
+
+```
+== 1. Engine unit tests
+  PASS  24 engine tests
+
+== 2. Rule metadata lint
+  PASS  5 alerting rules in 6 files (need 3 to 5; building-block rules do not count)
+  PASS  lnx_auth_local_user_created.yml / Local Interactive User Account Created
+  PASS  lnx_auth_ssh_brute_force.yml / SSH Password Brute Force From One Source
+  PASS  lnx_auth_ssh_failed_password.yml / SSH Failed Password Attempt
+  PASS  lnx_auth_ssh_root_password_login.yml / Successful SSH Root Login With Password
+  PASS  lnx_auth_sudo_root_shell.yml / Sudo Used To Spawn A Root Shell
+  PASS  lnx_auth_user_added_to_admin_group.yml / User Added To A Privileged Local Group
+  PASS  all correlation references resolve
+
+== 3. Per-rule malicious / benign / known-miss samples
+  PASS  lnx_auth_local_user_created: malicious.log declares '# expect-alerts: N'
+  PASS  lnx_auth_local_user_created: malicious sample raises 2 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_local_user_created: benign sample raises no alert from any rule, no parse/extraction gaps
+  PASS  lnx_auth_local_user_created: known misses (documented blind spots) still do not alert
+  PASS  lnx_auth_ssh_brute_force: malicious.log declares '# expect-alerts: N'
+  PASS  lnx_auth_ssh_brute_force: malicious sample raises 2 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_ssh_brute_force: benign sample raises no alert from any rule, no parse/extraction gaps
+  PASS  lnx_auth_ssh_brute_force: known misses (documented blind spots) still do not alert
+  PASS  lnx_auth_ssh_failed_password: building block for a correlation rule (tested through it)
+  PASS  lnx_auth_ssh_root_password_login: malicious.log declares '# expect-alerts: N'
+  PASS  lnx_auth_ssh_root_password_login: malicious sample raises 3 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_ssh_root_password_login: benign sample raises no alert from any rule, no parse/extraction gaps
+  PASS  lnx_auth_sudo_root_shell: malicious.log declares '# expect-alerts: N'
+  PASS  lnx_auth_sudo_root_shell: malicious sample raises 9 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_sudo_root_shell: benign sample raises no alert from any rule, no parse/extraction gaps
+  PASS  lnx_auth_sudo_root_shell: known misses (documented blind spots) still do not alert
+  PASS  lnx_auth_user_added_to_admin_group: malicious.log declares '# expect-alerts: N'
+  PASS  lnx_auth_user_added_to_admin_group: malicious sample raises 2 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_user_added_to_admin_group: benign sample raises no alert from any rule, no parse/extraction gaps
+  PASS  lnx_auth_user_added_to_admin_group: known misses (documented blind spots) still do not alert
+
+== 4. Attack simulation
+  PASS  committed auth.log equals a fresh regeneration (reproducible)
+  PASS  committed ground_truth.json equals a fresh regeneration
+  PASS  all 88 simulation lines parsed with no extraction gaps (skipped 0, gaps 0)
+  PASS  no duplicate alerts
+  PASS  alerts match ground truth exactly (6 expected)
+  PASS  every attack step was detected
+  PASS  committed alerts.json equals a fresh run
+
+== 5. Splunk conversion (optional)
+  PASS  sigma check reports 0 errors, 0 condition errors, 0 issues
+  PASS  sigma convert succeeds for every rule (including the correlation rule)
+  PASS  one query per alerting rule, none for building blocks (5 generated)
+  PASS  conversion/splunk/lnx_auth_local_user_created.spl equals a fresh conversion
+  PASS  conversion/splunk/lnx_auth_ssh_brute_force.spl equals a fresh conversion
+  PASS  conversion/splunk/lnx_auth_ssh_root_password_login.spl equals a fresh conversion
+  PASS  conversion/splunk/lnx_auth_sudo_root_shell.spl equals a fresh conversion
+  PASS  conversion/splunk/lnx_auth_user_added_to_admin_group.spl equals a fresh conversion
+
+ALL CHECKS PASSED
+```
+
+## Simulation result
+
+One scripted intrusion from `203.0.113.50` (a documentation-range address) hidden in a synthetic 24-hour log. These are the alerts the rules raised (details in [Attack simulation](#attack-simulation)):
+
+```
+[MEDIUM  ] 2026-10-28 02:13:14  SSH Password Brute Force From One Source      ATT&CK: T1110.001
+[HIGH    ] 2026-10-28 02:13:51  Successful SSH Root Login With Password       ATT&CK: T1078.003
+[MEDIUM  ] 2026-10-28 02:15:01  Local Interactive User Account Created        ATT&CK: T1136.001
+[HIGH    ] 2026-10-28 02:15:26  User Added To A Privileged Local Group        ATT&CK: T1098.007
+[MEDIUM  ] 2026-10-28 02:17:41  Sudo Used To Spawn A Root Shell               ATT&CK: T1548.003
+[MEDIUM  ] 2026-10-28 16:45:00  Sudo Used To Spawn A Root Shell               ATT&CK: T1548.003  (false positive)
+```
 
 ## Layout
 
@@ -237,3 +317,7 @@ in the window at the moment of the alert.
 - The Splunk conversion is unexecuted and uses an assumed schema (above). No other backend was tried.
 - Syslog lines have no year or timezone; the year is supplied on the command line. Journald/ISO-8601 timestamps are not parsed.
 - No log-tampering, SSH-key persistence, or cron persistence detections yet.
+
+## License
+
+License: MIT (see [LICENSE](LICENSE)).
