@@ -1,0 +1,6 @@
+# expect-alerts: 3
+Oct 28 02:14:05 web01 sshd[3001]: Accepted password for root from 203.0.113.50 port 51500 ssh2
+Oct 28 02:14:05 web01 sshd[3001]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 18:40:12 web01 sshd[3050]: Accepted password for root from 198.51.100.77 port 60110 ssh2
+# PAM keyboard-interactive is how password (and MFA) logins appear on PAM-based hosts.
+Oct 28 21:05:44 web01 sshd[3070]: Accepted keyboard-interactive/pam for root from 203.0.113.60 port 52200 ssh2

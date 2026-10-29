@@ -1,0 +1,3 @@
+# Documented blind spot: an attacker account created with a nologin shell is filtered out by design
+# (still usable for SSH-key port forwarding or su). Pair with the group-membership rule.
+Oct 28 18:00:00 web01 useradd[6201]: new user: name=svc-sync, UID=998, GID=998, home=/var/lib/svc-sync, shell=/usr/sbin/nologin, from=/dev/pts/0

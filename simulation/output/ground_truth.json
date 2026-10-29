@@ -1,0 +1,44 @@
+[
+  {
+    "time": "2026-10-28T02:13:14",
+    "rule_title": "SSH Password Brute Force From One Source",
+    "technique": "T1110.001",
+    "label": "attack",
+    "note": "14 failures from 203.0.113.50; alert fires on the 5th."
+  },
+  {
+    "time": "2026-10-28T02:13:51",
+    "rule_title": "Successful SSH Root Login With Password",
+    "technique": "T1078.003",
+    "label": "attack",
+    "note": "Brute force succeeded."
+  },
+  {
+    "time": "2026-10-28T02:15:01",
+    "rule_title": "Local Interactive User Account Created",
+    "technique": "T1136.001",
+    "label": "attack",
+    "note": "Backdoor account sysupd."
+  },
+  {
+    "time": "2026-10-28T02:15:26",
+    "rule_title": "User Added To A Privileged Local Group",
+    "technique": "T1098.007",
+    "label": "attack",
+    "note": "sysupd granted sudo."
+  },
+  {
+    "time": "2026-10-28T02:17:41",
+    "rule_title": "Sudo Used To Spawn A Root Shell",
+    "technique": "T1548.003",
+    "label": "attack",
+    "note": "Root shell via the backdoor account."
+  },
+  {
+    "time": "2026-10-28T16:45:00",
+    "rule_title": "Sudo Used To Spawn A Root Shell",
+    "technique": "T1548.003",
+    "label": "known_false_positive",
+    "note": "alice opened a root shell with sudo -i during planned maintenance."
+  }
+]

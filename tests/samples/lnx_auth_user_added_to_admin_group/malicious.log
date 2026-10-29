@@ -1,0 +1,6 @@
+# expect-alerts: 2
+# usermod writes a 'group' and a 'shadow group' line per action; only one alert is expected.
+# gpasswd -a uses a different wording (shadow-utils src/gpasswd.c: "user %s added by %s to group %s%s").
+Oct 28 02:17:10 web01 usermod[5001]: add 'sysupd' to group 'sudo'
+Oct 28 02:17:10 web01 usermod[5001]: add 'sysupd' to shadow group 'sudo'
+Oct 28 02:31:00 web01 gpasswd[5050]: user helpdesk added by root to group wheel

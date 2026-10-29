@@ -1,0 +1,7 @@
+# Documented blind spots (see the rule's falsepositives / README). Move a line to malicious.log if the rule learns it.
+# Shell as a service account instead of root.
+Oct 28 17:00:00 web01 sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=www-data ; COMMAND=/bin/bash
+# Interpreter spawning a shell.
+Oct 28 17:01:00 web01 sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/python3 -c 'import pty; pty.spawn("/bin/sh")'
+# Editor with shell escape.
+Oct 28 17:02:00 web01 sudo:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/vim /etc/hosts

@@ -1,0 +1,4 @@
+# Documented blind spot: groups that are root-equivalent in practice but not in the rule's list.
+Oct 28 19:00:00 web01 usermod[6301]: add 'alice' to group 'docker'
+Oct 28 19:00:00 web01 usermod[6301]: add 'alice' to shadow group 'docker'
+Oct 28 19:01:00 web01 gpasswd[6303]: user alice added by root to group lxd

@@ -1,0 +1,22 @@
+# expect-alerts: 0
+# Near misses: 4 rapid failures (one under threshold), then 6 failures spaced 3 minutes apart
+# (never 5 inside any 2-minute window), plus a user who fumbles and then logs in.
+Oct 28 09:00:00 web01 sshd[2001]: Failed password for alice from 10.0.0.5 port 50001 ssh2
+Oct 28 09:00:05 web01 sshd[2003]: Failed password for alice from 10.0.0.5 port 50002 ssh2
+Oct 28 09:00:09 web01 sshd[2005]: Failed password for alice from 10.0.0.5 port 50003 ssh2
+Oct 28 09:00:15 web01 sshd[2007]: Failed password for alice from 10.0.0.5 port 50004 ssh2
+Oct 28 09:00:21 web01 sshd[2009]: Accepted password for alice from 10.0.0.5 port 50005 ssh2
+Oct 28 10:00:00 web01 sshd[2101]: Failed password for deploy from 10.0.0.22 port 41001 ssh2
+Oct 28 10:03:00 web01 sshd[2103]: Failed password for deploy from 10.0.0.22 port 41002 ssh2
+Oct 28 10:06:00 web01 sshd[2105]: Failed password for deploy from 10.0.0.22 port 41003 ssh2
+Oct 28 10:09:00 web01 sshd[2107]: Failed password for deploy from 10.0.0.22 port 41004 ssh2
+Oct 28 10:12:00 web01 sshd[2109]: Failed password for deploy from 10.0.0.22 port 41005 ssh2
+Oct 28 10:15:00 web01 sshd[2111]: Failed password for deploy from 10.0.0.22 port 41006 ssh2
+Oct 28 10:16:00 web01 sshd[2113]: Accepted publickey for alice from 10.0.0.5 port 50099 ssh2: RSA SHA256:abc
+Oct 28 10:16:30 web01 sshd[2115]: Connection closed by authenticating user bob 10.0.0.8 port 52000 [preauth]
+# One failure per host from the same source on 5 different hosts: not a brute force against any one host.
+Oct 28 12:00:00 web01 sshd[2201]: Failed password for root from 198.51.100.50 port 40001 ssh2
+Oct 28 12:00:02 web02 sshd[2203]: Failed password for root from 198.51.100.50 port 40002 ssh2
+Oct 28 12:00:04 web03 sshd[2205]: Failed password for root from 198.51.100.50 port 40003 ssh2
+Oct 28 12:00:06 web04 sshd[2207]: Failed password for root from 198.51.100.50 port 40004 ssh2
+Oct 28 12:00:08 web05 sshd[2209]: Failed password for root from 198.51.100.50 port 40005 ssh2

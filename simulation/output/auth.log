@@ -1,0 +1,88 @@
+Oct 28 00:17:00 web01 CRON[940]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 00:17:01 web01 CRON[975]: pam_unix(cron:session): session closed for user root
+Oct 28 01:17:00 web01 CRON[999]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 01:17:01 web01 CRON[1036]: pam_unix(cron:session): session closed for user root
+Oct 28 02:13:02 web01 sshd[2256]: Failed password for invalid user admin from 203.0.113.50 port 41000 ssh2
+Oct 28 02:13:04 web01 sshd[2290]: Failed password for invalid user test from 203.0.113.50 port 41001 ssh2
+Oct 28 02:13:08 web01 sshd[2324]: Failed password for invalid user oracle from 203.0.113.50 port 41002 ssh2
+Oct 28 02:13:10 web01 sshd[2328]: Failed password for invalid user ubuntu from 203.0.113.50 port 41003 ssh2
+Oct 28 02:13:14 web01 sshd[2360]: Failed password for invalid user postgres from 203.0.113.50 port 41004 ssh2
+Oct 28 02:13:18 web01 sshd[2398]: Failed password for invalid user user from 203.0.113.50 port 41005 ssh2
+Oct 28 02:13:21 web01 sshd[2400]: Failed password for root from 203.0.113.50 port 41006 ssh2
+Oct 28 02:13:25 web01 sshd[2432]: Failed password for root from 203.0.113.50 port 41007 ssh2
+Oct 28 02:13:29 web01 sshd[2455]: Failed password for root from 203.0.113.50 port 41008 ssh2
+Oct 28 02:13:33 web01 sshd[2491]: Failed password for root from 203.0.113.50 port 41009 ssh2
+Oct 28 02:13:37 web01 sshd[2508]: Failed password for root from 203.0.113.50 port 41010 ssh2
+Oct 28 02:13:40 web01 sshd[2513]: Failed password for root from 203.0.113.50 port 41011 ssh2
+Oct 28 02:13:44 web01 sshd[2522]: Failed password for root from 203.0.113.50 port 41012 ssh2
+Oct 28 02:13:46 web01 sshd[2533]: Failed password for root from 203.0.113.50 port 41013 ssh2
+Oct 28 02:13:51 web01 sshd[2554]: Accepted password for root from 203.0.113.50 port 41020 ssh2
+Oct 28 02:13:51 web01 sshd[2560]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 02:15:01 web01 groupadd[2573]: new group: name=sysupd, GID=1002
+Oct 28 02:15:01 web01 useradd[2602]: new user: name=sysupd, UID=1002, GID=1002, home=/home/sysupd, shell=/bin/bash, from=/dev/pts/0
+Oct 28 02:15:16 web01 passwd[2637]: pam_unix(passwd:chauthtok): password changed for sysupd
+Oct 28 02:15:26 web01 usermod[2654]: add 'sysupd' to group 'sudo'
+Oct 28 02:15:26 web01 usermod[2658]: add 'sysupd' to shadow group 'sudo'
+Oct 28 02:17:00 web01 CRON[1074]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 02:17:01 web01 CRON[1085]: pam_unix(cron:session): session closed for user root
+Oct 28 02:17:16 web01 sshd[2694]: Accepted password for sysupd from 203.0.113.50 port 41090 ssh2
+Oct 28 02:17:16 web01 sshd[2704]: pam_unix(sshd:session): session opened for user sysupd(uid=1002) by (uid=0)
+Oct 28 02:17:41 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/bin/bash
+Oct 28 03:05:00 web01 sshd[2157]: Failed password for invalid user ubnt from 192.0.2.77 port 48746 ssh2
+Oct 28 03:17:00 web01 CRON[1107]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 03:17:01 web01 CRON[1132]: pam_unix(cron:session): session closed for user root
+Oct 28 04:17:00 web01 CRON[1156]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 04:17:01 web01 CRON[1176]: pam_unix(cron:session): session closed for user root
+Oct 28 05:17:00 web01 CRON[1202]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 05:17:01 web01 CRON[1216]: pam_unix(cron:session): session closed for user root
+Oct 28 06:17:00 web01 CRON[1240]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 06:17:01 web01 CRON[1247]: pam_unix(cron:session): session closed for user root
+Oct 28 06:30:01 web01 useradd[1988]: new user: name=_chrony, UID=113, GID=121, home=/var/lib/chrony, shell=/usr/sbin/nologin, from=none
+Oct 28 07:17:00 web01 CRON[1275]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 07:17:01 web01 CRON[1301]: pam_unix(cron:session): session closed for user root
+Oct 28 08:17:00 web01 CRON[1306]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 08:17:01 web01 CRON[1339]: pam_unix(cron:session): session closed for user root
+Oct 28 09:05:00 web01 sshd[2001]: Accepted publickey for alice from 10.0.0.5 port 49336 ssh2: RSA SHA256:Zk3...
+Oct 28 09:05:01 web01 sshd[2030]: pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)
+Oct 28 09:10:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update
+Oct 28 09:12:30 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Oct 28 09:14:10 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/journalctl -u nginx
+Oct 28 09:17:00 web01 CRON[1362]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 09:17:01 web01 CRON[1388]: pam_unix(cron:session): session closed for user root
+Oct 28 09:40:00 web01 sshd[2092]: Failed password for bob from 10.0.0.8 port 52000 ssh2
+Oct 28 09:40:06 web01 sshd[2114]: Failed password for bob from 10.0.0.8 port 52001 ssh2
+Oct 28 09:40:15 web01 sshd[2142]: Accepted password for bob from 10.0.0.8 port 52002 ssh2
+Oct 28 10:01:00 web01 sshd[2216]: Connection closed by authenticating user bob 10.0.0.8 port 52010 [preauth]
+Oct 28 10:17:00 web01 CRON[1414]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 10:17:01 web01 CRON[1434]: pam_unix(cron:session): session closed for user root
+Oct 28 11:17:00 web01 CRON[1436]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 11:17:01 web01 CRON[1459]: pam_unix(cron:session): session closed for user root
+Oct 28 11:42:00 web01 sshd[2160]: Failed password for invalid user ubnt from 192.0.2.77 port 48009 ssh2
+Oct 28 12:17:00 web01 CRON[1498]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 12:17:01 web01 CRON[1506]: pam_unix(cron:session): session closed for user root
+Oct 28 13:17:00 web01 CRON[1536]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 13:17:01 web01 CRON[1552]: pam_unix(cron:session): session closed for user root
+Oct 28 13:30:00 web01 sshd[2051]: Accepted publickey for alice from 10.0.0.5 port 58634 ssh2: RSA SHA256:Zk3...
+Oct 28 13:30:01 web01 sshd[2052]: pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)
+Oct 28 14:17:00 web01 CRON[1563]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 14:17:01 web01 CRON[1584]: pam_unix(cron:session): session closed for user root
+Oct 28 15:17:00 web01 CRON[1623]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 15:17:01 web01 CRON[1653]: pam_unix(cron:session): session closed for user root
+Oct 28 16:17:00 web01 CRON[1692]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 16:17:01 web01 CRON[1709]: pam_unix(cron:session): session closed for user root
+Oct 28 16:45:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash
+Oct 28 17:17:00 web01 CRON[1722]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 17:17:01 web01 CRON[1758]: pam_unix(cron:session): session closed for user root
+Oct 28 18:17:00 web01 CRON[1763]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 18:17:01 web01 CRON[1797]: pam_unix(cron:session): session closed for user root
+Oct 28 19:17:00 web01 CRON[1837]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 19:17:01 web01 CRON[1874]: pam_unix(cron:session): session closed for user root
+Oct 28 20:09:00 web01 sshd[2196]: Failed password for invalid user ubnt from 192.0.2.77 port 55427 ssh2
+Oct 28 20:17:00 web01 CRON[1877]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 20:17:01 web01 CRON[1882]: pam_unix(cron:session): session closed for user root
+Oct 28 21:17:00 web01 CRON[1909]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 21:17:01 web01 CRON[1949]: pam_unix(cron:session): session closed for user root
+Oct 28 22:17:00 web01 CRON[1953]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 22:17:01 web01 CRON[1955]: pam_unix(cron:session): session closed for user root
+Oct 28 23:17:00 web01 CRON[1968]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Oct 28 23:17:01 web01 CRON[1981]: pam_unix(cron:session): session closed for user root

@@ -1,0 +1,15 @@
+# expect-alerts: 0
+# 'bash' appearing only as an argument or file name must not match; non-shell commands must not match.
+Oct 28 11:00:01 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update
+Oct 28 11:00:20 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Oct 28 11:01:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/cat /etc/bash.bashrc
+Oct 28 11:02:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/less /var/log/auth.log
+Oct 28 11:03:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/sudoedit /etc/hosts
+Oct 28 11:04:00 web01 sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)
+Oct 28 11:05:00 web01 sudo: pam_unix(sudo:auth): authentication failure; logname=alice uid=1000 euid=0 tty=/dev/pts/0 ruser=alice rhost=  user=alice
+# Commands whose names merely end in sh, or that run ssh, are not shells.
+Oct 28 11:06:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/ssh-keygen -t ed25519
+Oct 28 11:07:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/ssh bob@db01
+Oct 28 11:08:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/sbin/shutdown -h +5
+Oct 28 11:09:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/shred -u /tmp/old.key
+Oct 28 11:10:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; GROUP=adm ; TSID=000011 ; COMMAND=/usr/bin/tail -n 50 /var/log/syslog

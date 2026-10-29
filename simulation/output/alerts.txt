@@ -1,0 +1,27 @@
+[MEDIUM  ] 2026-10-28 02:13:14  SSH Password Brute Force From One Source
+            ATT&CK: T1110.001   host: web01
+            detail: {"event_count": 5, "first_seen": "2026-10-28T02:13:02", "host": "web01", "last_seen": "2026-10-28T02:13:14", "src_ip": "203.0.113.50", "timespan": "2m"}
+            > Oct 28 02:13:02 web01 sshd[2256]: Failed password for invalid user admin from 203.0.113.50 port 41000 ssh2
+            > Oct 28 02:13:04 web01 sshd[2290]: Failed password for invalid user test from 203.0.113.50 port 41001 ssh2
+            > Oct 28 02:13:08 web01 sshd[2324]: Failed password for invalid user oracle from 203.0.113.50 port 41002 ssh2
+            > ... 2 more event(s)
+[HIGH    ] 2026-10-28 02:13:51  Successful SSH Root Login With Password
+            ATT&CK: T1078.003   host: web01
+            detail: {"auth_method": "password", "auth_outcome": "success", "invalid_user": "false", "src_ip": "203.0.113.50", "src_port": "41020", "user": "root"}
+            > Oct 28 02:13:51 web01 sshd[2554]: Accepted password for root from 203.0.113.50 port 41020 ssh2
+[MEDIUM  ] 2026-10-28 02:15:01  Local Interactive User Account Created
+            ATT&CK: T1136.001   host: web01
+            detail: {"new_user": "sysupd", "new_user_home": "/home/sysupd", "new_user_shell": "/bin/bash"}
+            > Oct 28 02:15:01 web01 useradd[2602]: new user: name=sysupd, UID=1002, GID=1002, home=/home/sysupd, shell=/bin/bash, from=/dev/pts/0
+[HIGH    ] 2026-10-28 02:15:26  User Added To A Privileged Local Group
+            ATT&CK: T1098.007   host: web01
+            detail: {"group_kind": "group", "group_member": "sysupd", "group_name": "sudo"}
+            > Oct 28 02:15:26 web01 usermod[2654]: add 'sysupd' to group 'sudo'
+[MEDIUM  ] 2026-10-28 02:17:41  Sudo Used To Spawn A Root Shell
+            ATT&CK: T1548.003   host: web01
+            detail: {"sudo_command": "/bin/bash", "sudo_target_user": "root", "user": "sysupd"}
+            > Oct 28 02:17:41 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/bin/bash
+[MEDIUM  ] 2026-10-28 16:45:00  Sudo Used To Spawn A Root Shell
+            ATT&CK: T1548.003   host: web01
+            detail: {"sudo_command": "/bin/bash", "sudo_target_user": "root", "user": "alice"}
+            > Oct 28 16:45:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash

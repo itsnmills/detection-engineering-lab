@@ -1,0 +1,9 @@
+# expect-alerts: 0
+Oct 28 07:00:01 web01 usermod[5101]: add 'alice' to group 'plugdev'
+Oct 28 07:00:01 web01 usermod[5101]: add 'alice' to shadow group 'plugdev'
+Oct 28 07:00:30 web01 usermod[5103]: add 'alice' to group 'dialout'
+Oct 28 07:01:00 web01 usermod[5105]: change user 'alice' shell from '/bin/sh' to '/bin/bash'
+Oct 28 07:02:00 web01 groupadd[5107]: new group: name=sudoers-audit, GID=1010
+# gpasswd wording for a non-admin group, and a *removal* from sudo (must not alert).
+Oct 28 07:03:00 web01 gpasswd[5109]: user alice added by root to group plugdev
+Oct 28 07:04:00 web01 gpasswd[5111]: user alice removed by root from group sudo

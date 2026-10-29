@@ -1,0 +1,38 @@
+title: User Added To A Privileged Local Group
+id: bf427478-2486-4a8c-a9e5-62e919d7402d
+status: test
+description: >
+    usermod, gpasswd or useradd added an account to sudo, wheel, admin or root. Granting
+    a (possibly just-created) account administrative rights is a common follow-up to
+    initial access. Only the 'group' log line is matched; shadow-utils also writes a
+    'shadow group' line for the same action, which is ignored to avoid duplicate alerts.
+author: detection-engineering-lab
+date: 2026-10-29
+references:
+    - https://attack.mitre.org/techniques/T1098/007/
+tags:
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1098.007
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        program:
+            - usermod
+            - gpasswd
+            - useradd
+        group_kind: group
+        group_name:
+            - sudo
+            - wheel
+            - admin
+            - root
+    condition: selection
+falsepositives:
+    - Legitimate administrator onboarding or role changes. Verify against the change ticket.
+    - Provisioning tools (cloud-init, Ansible user module, installer first-user setup) that add the default user to sudo at build time. Expect a burst right after first boot.
+    - Message format coverage is Debian/Ubuntu shadow-utils. RHEL-family hosts log group changes differently and are not covered.
+    - Groups that are root-equivalent in practice (docker, lxd, disk) are deliberately not listed; add them if your environment treats them as admin.
+level: high

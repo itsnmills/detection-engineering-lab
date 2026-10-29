@@ -1,0 +1,6 @@
+sourcetype="linux_secure" app="sshd" action="failure" (auth_method IN ("password", "keyboard-interactive/pam"))
+
+| bin _time span=2m
+| stats count as event_count by _time host src
+
+| search event_count >= 5

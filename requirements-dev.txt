@@ -1,0 +1,5 @@
+# Only needed for `make convert` and the conversion checks in tests/run_tests.py.
+# Pinned to the versions the committed conversion/ output was generated with.
+sigma-cli==4.0.0
+pySigma==2.0.1
+pysigma-backend-splunk==3.0.0

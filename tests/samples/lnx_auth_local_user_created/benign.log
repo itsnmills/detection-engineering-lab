@@ -1,0 +1,7 @@
+# expect-alerts: 0
+# Package-created service accounts with nologin/false shells are filtered; other useradd lines are not account creation.
+Oct 28 06:30:01 web01 useradd[4101]: new user: name=_chrony, UID=113, GID=121, home=/var/lib/chrony, shell=/usr/sbin/nologin, from=none
+Oct 28 06:30:05 web01 useradd[4103]: new user: name=mysql, UID=114, GID=122, home=/nonexistent, shell=/bin/false, from=none
+Oct 28 06:30:09 web01 useradd[4105]: new group: name=sysupd, GID=1002
+Oct 28 06:30:12 web01 userdel[4107]: delete user 'olduser'
+Oct 28 06:30:15 web01 passwd[4109]: pam_unix(passwd:chauthtok): password changed for alice

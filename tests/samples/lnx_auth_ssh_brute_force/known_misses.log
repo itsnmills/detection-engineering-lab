@@ -1,0 +1,16 @@
+# Documented blind spots: these are real attack patterns the rule does not catch. If you make the
+# rule catch one, move its lines to malicious.log, raise expect-alerts, and update the README.
+# Password spraying (T1110.003): one attempt per account from many source IPs.
+Oct 28 15:00:00 web01 sshd[6001]: Failed password for invalid user admin from 203.0.113.11 port 40001 ssh2
+Oct 28 15:00:05 web01 sshd[6003]: Failed password for invalid user admin from 203.0.113.12 port 40002 ssh2
+Oct 28 15:00:10 web01 sshd[6005]: Failed password for invalid user admin from 203.0.113.13 port 40003 ssh2
+Oct 28 15:00:15 web01 sshd[6007]: Failed password for invalid user admin from 203.0.113.14 port 40004 ssh2
+Oct 28 15:00:20 web01 sshd[6009]: Failed password for invalid user admin from 203.0.113.15 port 40005 ssh2
+Oct 28 15:00:25 web01 sshd[6011]: Failed password for invalid user admin from 203.0.113.16 port 40006 ssh2
+# Slow guessing: one attempt every 40s from a single IP (never 5 inside 2 minutes).
+Oct 28 16:00:00 web01 sshd[6101]: Failed password for root from 203.0.113.99 port 41001 ssh2
+Oct 28 16:00:40 web01 sshd[6103]: Failed password for root from 203.0.113.99 port 41002 ssh2
+Oct 28 16:01:20 web01 sshd[6105]: Failed password for root from 203.0.113.99 port 41003 ssh2
+Oct 28 16:02:00 web01 sshd[6107]: Failed password for root from 203.0.113.99 port 41004 ssh2
+Oct 28 16:02:40 web01 sshd[6109]: Failed password for root from 203.0.113.99 port 41005 ssh2
+Oct 28 16:03:20 web01 sshd[6111]: Failed password for root from 203.0.113.99 port 41006 ssh2

@@ -1,0 +1,9 @@
+# expect-alerts: 0
+# publickey root login is out of scope by design; failed root login belongs to the brute-force rule;
+# 'rootkit-admin' and 'toor' must not match the exact user 'root'.
+Oct 28 08:00:01 web01 sshd[3101]: Accepted publickey for root from 10.0.0.5 port 50010 ssh2: RSA SHA256:abc
+Oct 28 08:05:00 web01 sshd[3103]: Failed password for root from 10.0.0.5 port 50011 ssh2
+Oct 28 08:10:00 web01 sshd[3105]: Accepted password for alice from 10.0.0.5 port 50012 ssh2
+Oct 28 08:11:00 web01 sshd[3107]: Accepted password for rootkit-admin from 10.0.0.9 port 50013 ssh2
+Oct 28 08:12:00 web01 sshd[3109]: Accepted password for toor from 10.0.0.9 port 50014 ssh2
+Oct 28 08:13:00 web01 sshd[3111]: pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)

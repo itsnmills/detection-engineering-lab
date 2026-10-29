@@ -1,0 +1,11 @@
+# expect-alerts: 9
+Oct 28 02:20:01 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/bin/bash
+Oct 28 02:21:10 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/usr/bin/su -
+Oct 28 02:22:30 web01 sudo:      bob : TTY=pts/2 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/zsh
+Oct 28 02:23:45 web01 sudo:    carol : TTY=pts/3 ; PWD=/tmp ; USER=root ; COMMAND=/bin/sh -c 'id'
+# Shell behind env/busybox, other shells, and sudo lines with the optional GROUP / TSID / HOST / ENV fields
+Oct 28 02:24:00 web01 sudo:     dave : TTY=pts/4 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/env bash
+Oct 28 02:24:30 web01 sudo:     dave : TTY=pts/4 ; PWD=/tmp ; USER=root ; COMMAND=/bin/busybox sh
+Oct 28 02:25:00 web01 sudo:     erin : TTY=pts/5 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/fish
+Oct 28 02:25:30 web01 sudo:     erin : TTY=pts/5 ; PWD=/tmp ; USER=root ; GROUP=root ; TSID=00000A ; COMMAND=/bin/bash
+Oct 28 02:26:00 web01 sudo:    frank : HOST=db01 ; TTY=pts/6 ; PWD=/tmp ; USER=root ; ENV=LD_PRELOAD=/tmp/x.so ; COMMAND=/bin/bash -l

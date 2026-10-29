@@ -1,0 +1,34 @@
+title: Local Interactive User Account Created
+id: 1d47144b-c4aa-48b9-b77e-ee56f19970a5
+status: test
+description: >
+    useradd created a local account with a login shell. Attackers create a new local user
+    after gaining root so they keep access if the original credential is rotated.
+    Accounts created with a nologin or false shell (typical for package-created service
+    accounts) are excluded.
+author: detection-engineering-lab
+date: 2026-10-29
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: linux
+    service: auth
+detection:
+    selection:
+        program: useradd
+        message|startswith: 'new user:'
+    filter_service_account:
+        new_user_shell:
+            - /usr/sbin/nologin
+            - /sbin/nologin
+            - /bin/false
+            - /usr/bin/false
+    condition: selection and not filter_service_account
+falsepositives:
+    - Planned onboarding of a human user or provisioning by configuration management (Ansible, cloud-init, Puppet). Match the time and account name against the change ticket.
+    - Packages that create service accounts with a real shell. PostgreSQL's postgres user on Debian is a common example. Check the parent process or recent apt/dpkg activity.
+    - Evasion gap: an attacker who gives the new account a nologin shell is filtered out by design; pair this rule with the group-membership and SSH-key rules.
+level: medium

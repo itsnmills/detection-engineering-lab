@@ -1,0 +1,30 @@
+title: SSH Password Brute Force From One Source
+id: 1798d01b-b123-492e-8231-1a0f5eb75739
+status: test
+description: >
+    Five or more failed SSH password logins from the same source IP against the same host
+    within two minutes.
+    Typical of scripted password guessing (hydra, medusa, ncrack) against sshd.
+author: detection-engineering-lab
+date: 2026-10-29
+references:
+    - https://attack.mitre.org/techniques/T1110/001/
+tags:
+    - attack.credential-access
+    - attack.t1110.001
+correlation:
+    type: event_count
+    rules:
+        - ssh_failed_password
+    group-by:
+        - host
+        - src_ip
+    timespan: 2m
+    condition:
+        gte: 5
+falsepositives:
+    - A vulnerability scanner or authorized penetration test hitting SSH from a known address. Allow-list the scanner IPs.
+    - Many users behind one NAT or bastion IP, typically after a Monday-morning password rotation or an expired-password lockout.
+    - Automation (CI deploy job, backup agent, monitoring check) retrying with a stale password after a credential change.
+    - Key-only hosts that still have PasswordAuthentication enabled and are probed by internet noise; these are true positives but low value, so consider raising the threshold on internet-facing hosts.
+level: medium

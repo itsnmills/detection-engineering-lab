@@ -1,0 +1,3 @@
+# expect-alerts: 2
+Oct 28 02:16:40 web01 useradd[4001]: new user: name=sysupd, UID=1002, GID=1002, home=/home/sysupd, shell=/bin/bash, from=/dev/pts/0
+Oct 28 02:30:02 web01 useradd[4050]: new user: name=helpdesk, UID=1003, GID=1003, home=/home/helpdesk, shell=/bin/sh, from=/dev/pts/0

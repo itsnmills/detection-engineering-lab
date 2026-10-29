@@ -1,0 +1,1 @@
+sourcetype="linux_secure" app="useradd" message="new user:*" NOT (new_user_shell IN ("/usr/sbin/nologin", "/sbin/nologin", "/bin/false", "/usr/bin/false"))

@@ -1,0 +1,6 @@
+sourcetype="linux_secure" app="sudo" sudo_target_user="root"
+| rex field=sudo_command "(?<sudo_commandMatch>^(\\S*/)?(env\\s+(-\\S+\\s+)*|busybox\\s+)?(\\S*/)?(ba|rba|z|da|k|c|fi|tc|a|mk)?sh(\\s.*)?$)"
+| eval sudo_commandCondition=if(isnotnull(sudo_commandMatch), "true", "false")
+| rex field=sudo_command "(?<sudo_commandMatch2>^(/usr)?/bin/su(\\s.*)?$)"
+| eval sudo_commandCondition2=if(isnotnull(sudo_commandMatch2), "true", "false")
+| search (sudo_commandCondition="true" OR sudo_commandCondition2="true")

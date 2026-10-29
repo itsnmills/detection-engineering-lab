@@ -1,0 +1,1 @@
+sourcetype="linux_secure" (app IN ("usermod", "gpasswd", "useradd")) group_kind="group" (group_name IN ("sudo", "wheel", "admin", "root"))
