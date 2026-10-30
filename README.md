@@ -2,30 +2,34 @@
 
 Five Sigma detection rules for Linux `auth.log`, each mapped to a MITRE ATT&CK technique and tested with malicious, benign and known-miss samples.
 A scripted attack simulation checked against a ground-truth file shows the rules firing end to end, and a pySigma pipeline converts them to Splunk SPL.
-I built it to practise the full detection-engineering loop; everything but the optional conversion runs locally with Python 3 and PyYAML, with no network, no real attack traffic and no root.
+I built it to practise the full detection-engineering loop. The test suite runs offline with Python 3 and PyYAML, no root. The rules were also checked against logs captured from real OpenSSH, sudo and shadow-utils in throwaway Docker containers, which found real bugs in my first version (see [Validation against real logs](#validation-against-real-logs)).
 
-> **Scope, stated plainly.** The logs are synthetic: a script writes lines in the Debian/Ubuntu
-> `auth.log` format. I wrote both the rules and the attack, so "5 of 5 attack steps detected"
-> proves the pipeline works end to end, not that the rules would catch a real intruder on a
-> real host. The converted Splunk queries have **not been run on a Splunk instance**. See
-> [Limitations](#limitations).
+> **Scope, stated plainly.** The attack simulation is synthetic: a script writes the log lines. I wrote
+> both the rules and that attack, so "5 of 5 attack steps detected" proves the pipeline works end to end,
+> not that the rules would catch a real intruder. The real-log validation covers **one OS image**
+> (Ubuntu 24.04) in a lab, not a production host. The converted Splunk queries have **not been run on a
+> Splunk instance**. See [Limitations](#limitations).
 
 ## At a glance
 
 - **5 alerting Sigma rules** (plus 1 building-block rule that only feeds the brute-force correlation), one rule per file in `rules/`
 - **5 ATT&CK techniques:** T1110.001, T1078.003, T1548.003, T1136.001, T1098.007
-- **24 unit tests** for the parser and the Sigma matcher
+- **31 unit tests** for the parser and the Sigma matcher
 - **14 test sample files:** 5 `malicious.log`, 5 `benign.log` and 4 `known_misses.log` (documented blind spots)
 - **Simulation:** 6 alerts on an 88-line synthetic `web01` log. 5 of 5 attack steps detected, 1 false positive (an admin's `sudo -i`, predicted in the rule's false-positive notes), 0 unparseable lines, 0 extraction gaps
+- **Real-log validation:** 8 captures (584 lines) from real OpenSSH 9.6p1 / sudo 1.9.15p5 on Ubuntu 24.04, in two timestamp formats; they exposed 4 real bugs, all fixed and now regression-tested
 - **Splunk conversion:** all 5 rules convert with pySigma, but the queries have not been run on Splunk
 
 ## Test output
 
-Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py`, with sigma-cli installed from `requirements-dev.txt`. Without sigma-cli, section 5 prints `SKIP` and the final line says so.
+Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py`, with sigma-cli installed from
+`requirements-dev.txt`. Without sigma-cli, section 6 prints `SKIP` and the final line says so. The six sections are
+described under [Tests](#tests).
 
 ```
+
 == 1. Engine unit tests
-  PASS  24 engine tests
+  PASS  31 engine tests
 
 == 2. Rule metadata lint
   PASS  5 alerting rules in 6 files (need 3 to 5; building-block rules do not count)
@@ -43,7 +47,7 @@ Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tes
   PASS  lnx_auth_local_user_created: benign sample raises no alert from any rule, no parse/extraction gaps
   PASS  lnx_auth_local_user_created: known misses (documented blind spots) still do not alert
   PASS  lnx_auth_ssh_brute_force: malicious.log declares '# expect-alerts: N'
-  PASS  lnx_auth_ssh_brute_force: malicious sample raises 2 alert(s) from this rule, no parse/extraction gaps
+  PASS  lnx_auth_ssh_brute_force: malicious sample raises 3 alert(s) from this rule, no parse/extraction gaps
   PASS  lnx_auth_ssh_brute_force: benign sample raises no alert from any rule, no parse/extraction gaps
   PASS  lnx_auth_ssh_brute_force: known misses (documented blind spots) still do not alert
   PASS  lnx_auth_ssh_failed_password: building block for a correlation rule (tested through it)
@@ -68,7 +72,26 @@ Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tes
   PASS  every attack step was detected
   PASS  committed alerts.json equals a fresh run
 
-== 5. Splunk conversion (optional)
+== 5. Real captures (Ubuntu 24.04 sshd/sudo/shadow-utils, see captures/PROVENANCE.md)
+  PASS  every raw capture has reviewed expectations (8 files)
+  PASS  default/accounts.log: 25 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  default/accounts.log: alerts match the reviewed expectations
+  PASS  default/ssh_bruteforce.log: 111 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  default/ssh_bruteforce.log: alerts match the reviewed expectations
+  PASS  default/ssh_logins.log: 30 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  default/ssh_logins.log: alerts match the reviewed expectations
+  PASS  default/sudo.log: 132 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  default/sudo.log: alerts match the reviewed expectations
+  PASS  traditional/accounts.log: 25 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  traditional/accounts.log: alerts match the reviewed expectations
+  PASS  traditional/ssh_bruteforce.log: 111 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  traditional/ssh_bruteforce.log: alerts match the reviewed expectations
+  PASS  traditional/ssh_logins.log: 30 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  traditional/ssh_logins.log: alerts match the reviewed expectations
+  PASS  traditional/sudo.log: 132 events parsed, 0 unparseable, 0 extraction gaps
+  PASS  traditional/sudo.log: alerts match the reviewed expectations
+
+== 6. Splunk conversion (optional)
   PASS  sigma check reports 0 errors, 0 condition errors, 0 issues
   PASS  sigma convert succeeds for every rule (including the correlation rule)
   PASS  one query per alerting rule, none for building blocks (5 generated)
@@ -104,6 +127,7 @@ One scripted intrusion from `203.0.113.50` (a documentation-range address) hidde
 | `detlab/detect.py` | CLI: run the rules over a log file |
 | `tests/run_tests.py` | The one command that runs every check |
 | `tests/test_engine.py` | Unit tests for the parser and engine |
+| `captures/` | Real `auth.log` captures from throwaway Docker containers (`raw/`), the harness that makes them (`run_capture.sh`, `docker/`), `PROVENANCE.md`, `FINDINGS.md`, and the hand-reviewed `expected_alerts.json` |
 | `tests/samples/<rule>/` | `malicious.log`, `benign.log` and (where the README lists blind spots) `known_misses.log` |
 | `simulation/generate_logs.py` | Deterministic generator for the attack log and its ground truth |
 | `simulation/output/` | Saved simulation: `auth.log`, `ground_truth.json`, `alerts.json`, `alerts.txt` |
@@ -116,7 +140,8 @@ One scripted intrusion from `203.0.113.50` (a documentation-range address) hidde
 python3 -m pip install -r requirements.txt     # only PyYAML; Python 3.10+ (developed on 3.12)
 make test                                      # or: python3 tests/run_tests.py
 make simulate                                  # regenerate the simulation outputs
-make detect LOG=/path/to/auth.log              # run the rules on your own syslog-format log (year set in Makefile)
+make detect LOG=/path/to/auth.log              # run the rules on your own log (YEAR in the Makefile is only used for RFC 3164 timestamps)
+bash captures/run_capture.sh                   # optional: regenerate the real captures (needs Docker; builds and removes detlab-* containers)
 
 # Optional: Sigma validation and Splunk conversion (pinned versions)
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -144,8 +169,11 @@ exposes: `host`, `program`, `message`, `user`, `src_ip`, `auth_outcome`, `auth_m
 [pipeline](#splunk-conversion).
 
 ### 1. SSH password brute force (T1110.001)
-A Sigma correlation. The building block `lnx_auth_ssh_failed_password.yml` matches `sshd` failures with method
-`password` or `keyboard-interactive/pam`; the correlation fires on **5 or more from one `src_ip` against one `host`
+A Sigma correlation. The building block `lnx_auth_ssh_failed_password.yml` matches `sshd` password failures: the
+`Failed password` line, and the `error: PAM: Authentication failure for <user> from <ip>` line that sshd with
+`UsePAM yes` writes for a failed keyboard-interactive login. (Real sshd does **not** write
+`Failed keyboard-interactive/pam`; my first version assumed it did.) rsyslog's `message repeated N times` summary
+lines are expanded so they count as N failures. The correlation fires on **5 or more from one `src_ip` against one `host`
 within 2 minutes**, one alert per burst. The building block is silent on its own (`generate` is false), and lives in
 its own file because the correlation spec lets only the outermost correlation rule carry metadata.
 
@@ -153,7 +181,7 @@ its own file because the correlation spec lets only the outermost correlation ru
 - Vulnerability scanners or authorized pentests: allow-list their IPs.
 - Many users behind one NAT/bastion IP, e.g. after a password expiry or rotation.
 - Automation retrying a stale password (CI, backup, monitoring).
-- PAM MFA prompts also log as `keyboard-interactive/pam`, so failed second factors count.
+- A failed keyboard-interactive login logs one PAM failure line per prompt round (three in the capture), so one mistyped login can count as up to three failures. Failed PAM MFA prompts count too.
 - Internet noise against hosts that still allow passwords: true positives, low value; raise the threshold there.
 
 **Blind spots (asserted in `known_misses.log`):** password *spraying* (one attempt per account from many IPs,
@@ -169,12 +197,14 @@ password; root logins through a PAM MFA prompt; freshly provisioned images with 
 ### 3. Sudo used to spawn a root shell (T1548.003)
 Fires when `sudo` runs a shell by basename (`bash`, `sh`, `zsh`, `dash`, `ksh`, `csh`, `fish`, `tcsh`, ...), including
 behind `env` or `busybox`, or `su`, as `root`. `status: experimental`. The sudo parser reads `KEY=value` pairs, so lines
-with the optional `HOST`, `GROUP`, `TSID` and `ENV` fields are handled.
+with the optional `HOST`, `GROUP`, `TSID` and `ENV` fields are handled. Sudo prints the `COMMAND=` it *would* have
+run even when it refuses (`2 incorrect password attempts`, `user NOT in sudoers`); those lines get
+`sudo_outcome: denied` and do not alert. My first version alerted on both, found by the real captures.
 
 **Known false positives (this one is noisy):** admins running `sudo -i` / `sudo su -` for routine work (the
 simulation includes one, below); `sudo sh -c '...'` in scripts and installers.
 **Blind spots (asserted in `known_misses.log`):** `sudo -u <service-account> /bin/bash`, interpreters that spawn a
-shell (`python -c 'import pty...'`), editor shell escapes. Use it as a triage signal alongside a suspicious login,
+shell (`python -c 'import pty...'`), editor shell escapes, and refused attempts (a non-sudoer trying `sudo bash` is arguably worth its own rule). Use it as a triage signal alongside a suspicious login,
 not as a standalone page.
 
 ### 4. Local user created with a login shell (T1136.001)
@@ -188,8 +218,10 @@ real shell (PostgreSQL on Debian is one example).
 Fires when `usermod`, `gpasswd` or `useradd` adds a user to `sudo`, `wheel`, `admin` or `root`. Two wordings are parsed:
 `usermod` writes `add 'bob' to group 'sudo'` (plus a duplicate `shadow group` line, ignored so one action gives
 one alert); `gpasswd -a` writes `user bob added by root to group sudo`. Removals (`removed by ... from group`) do not alert.
-Both wordings were taken from the shadow-utils source (`usermod.c`, `gpasswd.c`), not from captured logs. `useradd` is in
-the rule's program list and is parsed with the `usermod` wording, but I did not verify what `useradd -G` actually logs.
+Both wordings were first taken from the shadow-utils source and are now **confirmed by real captures** on Ubuntu 24.04,
+including `useradd -G sudo` (same wording as `usermod -aG`) and `adduser bob sudo` (delegates to `usermod`). A third
+wording, `gpasswd: members of group users set by root to u3` (written by `adduser`), is not parsed; it is harmless for
+the groups `adduser` uses but would be missed if it ever named `sudo`.
 
 **Known false positives:** admin onboarding; cloud-init/Ansible/installers adding the default user to `sudo` at build
 time.
@@ -198,13 +230,14 @@ time.
 ## Tests
 
 ```
-$ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (conversion section needs sigma-cli, see Setup)
+$ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (the conversion section needs sigma-cli, see Setup)
 ```
 
-`run_tests.py` runs five groups of checks and exits non-zero on any failure:
+`run_tests.py` runs six groups of checks and exits non-zero on any failure:
 
-1. **Engine and parser unit tests** (24): modifiers, case sensitivity, `null`, `and/or/not`, `1 of x*`, unsupported syntax
-   failing loudly, sudo/gpasswd/usermod wording variants, correlation threshold, window boundary, per-group counting,
+1. **Engine and parser unit tests** (31): modifiers, case sensitivity, `null`, `and/or/not`, `1 of x*`, unsupported syntax
+   failing loudly, both timestamp envelopes, `message repeated` expansion, the PAM failure line, `sudo_outcome`,
+   sudo/gpasswd/usermod wording variants, correlation threshold, window boundary, per-group counting,
    re-alerting, per-host grouping, and that a 5-failure burst straddling a minute boundary still alerts (sliding window).
 2. **Rule lint**: one rule per file; every rule has id (UUID), status, description, author, date, level, tags, a real
    ATT&CK technique *and* tactic tag, and non-placeholder `falsepositives`; 3 to 5 alerting rules; correlation
@@ -214,20 +247,64 @@ $ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (conversion 
    blind spots listed above and must also raise no alert: if you improve a rule, the test fails until you move the line
    to `malicious.log` and update this README. Every sample must parse with **zero extraction gaps** (below).
 4. **Simulation**: regenerated output must equal the committed files, and alerts must equal the ground truth.
-5. **Splunk conversion** (needs sigma-cli): `sigma check` reports no errors and `sigma convert` reproduces the committed
+5. **Real captures**: every file in `captures/raw/` (both timestamp formats) must parse with zero unparseable lines and
+   zero extraction gaps, and raise exactly the alerts in `captures/expected_alerts.json`. I reviewed each expected
+   alert against its log line by hand before freezing it.
+6. **Splunk conversion** (needs sigma-cli): `sigma check` reports no errors and `sigma convert` reproduces the committed
    SPL. If sigma-cli is not installed this section prints `SKIP` and the final line says what was skipped.
 
 **Extraction gaps.** "0 unparseable lines" only proves the syslog envelope parsed. A line like a `sudo ... COMMAND=` can
 parse as syslog yet yield no rule fields if a regex misses it, and the rule then silently never fires. The parser
 therefore flags *extraction gaps*: lines from monitored programs (`sshd`, `sudo`, `useradd`, `usermod`, `gpasswd`) that
-look like the event a rule needs but produced no fields. The CLI reports the count, and every test sample and the
-simulation must have zero.
+look like the event a rule needs but produced no fields. The CLI reports the count, and every test sample, the
+simulation and every real capture must have zero. The detector's triggers encode the same wording assumptions as the
+parser, so it can only catch drift in lines that still look like the expected events; it is how the PAM failure line
+is now flagged, not a guarantee against unanticipated wordings.
 
 **Mutation checks.** I mutated the rules and parser in scratch copies to confirm the suite can fail: threshold 5 to 50,
 nologin filter removed, `user: root` removed, sudo regex reverted, shadow-group filter removed, `host` dropped from the
 correlation group-by, `keyboard-interactive/pam` removed, `docker` added to the admin groups, gpasswd parsing removed, the
-sudo parser reverted to a fixed field order, the base rule merged back into the correlation file, and a changed field
-mapping in the pipeline. Each was caught by at least one check. This was a one-off exercise, not an automated test.
+sudo parser reverted to a fixed field order, the base rule merged back into the correlation file, a changed field
+mapping in the pipeline, `sudo_outcome` filter removed, `message repeated` expansion disabled, PAM failure extraction
+removed, and the whole parser reverted to the first version (17 checks fail, including every default-format capture
+parsing 0 events). Each was caught by at least one check. This was a one-off exercise, not an automated test.
+
+## Validation against real logs
+
+The first version of this project used only log lines I wrote from knowledge of OpenSSH, sudo and shadow-utils. To
+check them, `bash captures/run_capture.sh` builds two throwaway Ubuntu 24.04 containers (a victim with OpenSSH 9.6p1,
+sudo 1.9.15p5, rsyslog 8.2312 and shadow-utils; an attacker with hydra 9.5) on an `--internal` Docker network with no
+published ports, runs four scenarios (SSH brute force, logins, sudo, account changes) and copies `/var/log/auth.log`
+out unedited. It runs twice, once with Ubuntu's default rsyslog timestamp format and once with the traditional one:
+8 files, 584 lines in `captures/raw/`. Versions, digests and exact configuration are in `captures/PROVENANCE.md`; the
+full analysis is in `captures/FINDINGS.md`. The lab passwords exist only inside those containers. I re-ran the harness once
+from a clean copy of `captures/` (new key, new containers): the logs differ in timestamps, ports and PIDs, but gave the
+same event counts and the same alerts as the committed ones.
+
+What the real logs showed about my first version:
+
+| # | What real software does | Effect on the first version | Fix |
+|---|---|---|---|
+| 1 | Ubuntu 24.04's default `auth.log` uses ISO-8601 timestamps (`2026-10-30T02:26:21.389998+00:00 ...`) | **All 292 lines of the default capture were unparseable; zero alerts** | Parser accepts both RFC 3164 and ISO-8601 |
+| 2 | rsyslog collapses repeated lines into `message repeated 5 times: [ Failed password ... ]` | **8 of the 25 failed attempts in the hydra capture were invisible**; brute-force thresholds counted lines, not attempts | Summary lines are expanded into N events |
+| 3 | A failed keyboard-interactive login logs `error: PAM: Authentication failure for alice from ...`, never `Failed keyboard-interactive/pam` | The sample line and the building block's keyboard-interactive claim were **invented**; that brute-force style was invisible | Parse the PAM line; samples use the real wording |
+| 4 | sudo prints `COMMAND=` even when it refuses (`2 incorrect password attempts`, `user NOT in sudoers`) | **2 false positives** on shells that never ran | `sudo_outcome` field; rule requires `executed` |
+
+Smaller differences, handled or documented: `TSID=` is only logged with `Defaults log_input` (stock Ubuntu logs
+`TTY=` only); `useradd -m` logs a `new group:` line before `new user:`; `from=none` without a terminal; the extraction-gap
+detector initially missed items 2 and 3 because its triggers assumed the same wordings.
+
+Confirmed correct against real output: the `usermod`/`useradd -G` group and shadow-group wording (one alert per action),
+`gpasswd -a`/`-d` wording, the shell regex on real paths (`/usr/bin/bash`, `/bin/sh -c id`, `/usr/bin/env bash`,
+`/usr/bin/su -`), the nologin filter, `Accepted keyboard-interactive/pam`, and `sudo -u bob bash` staying silent as documented.
+
+After the fixes, all 8 captures parse completely (111 / 30 / 132 / 25 events per scenario, 0 gaps) and raise 16 alerts per
+format that I reviewed one by one: 1 brute force (on the 5th failure), 2 root password logins, 7 genuine sudo root shells,
+3 account creations and 3 privileged-group additions, with no false positives.
+
+**What this validation does not cover:** one OS image, one sshd build, one PAM stack (no MFA, `pam_faillock` or
+fail2ban); no journald (the containers have no systemd); one hydra version and one source IP (connection reuse, which
+causes the repeated-message effect, depends on the tool); root public-key login was not captured.
 
 ## Attack simulation
 
@@ -309,13 +386,14 @@ in the window at the moment of the alert.
 
 ## Limitations
 
-- Synthetic data only; no real host, no real sshd, no real attacker tooling. Log wordings were checked by **reading
-  upstream source** (OpenSSH-style `sshd` lines from memory; shadow-utils `usermod.c`/`gpasswd.c` and sudo's
-  `eventlog.c` from their repositories) but **not compared against captured logs** from a live system. The `gpasswd`
-  wording was wrong in the first version of this project and was only caught by that source check.
-- The same author wrote the attack and the rules, so the simulation cannot reveal blind spots the author did not think of.
+- The attack simulation is synthetic and I wrote both it and the rules, so it cannot reveal blind spots I did not think
+  of. The real captures cover one OS image and scripted attacker behaviour in a lab (see the validation section); I have
+  not run these rules on a production host or a long-running log.
+- Counting rules treat each parsed line as one failure, so a keyboard-interactive login counts up to three times, and
+  `message repeated` summaries are timestamped at the summary line, not at the original attempts.
 - The Splunk conversion is unexecuted and uses an assumed schema (above). No other backend was tried.
-- Syslog lines have no year or timezone; the year is supplied on the command line. Journald/ISO-8601 timestamps are not parsed.
+- RFC 3164 lines have no year or timezone: the year comes from the command line and the time is used as written. ISO-8601
+  timestamps are normalized to UTC. journald (binary) logs are not read.
 - No log-tampering, SSH-key persistence, or cron persistence detections yet.
 
 ## License

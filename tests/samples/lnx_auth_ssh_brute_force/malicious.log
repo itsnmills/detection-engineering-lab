@@ -1,6 +1,8 @@
-# expect-alerts: 2
+# expect-alerts: 3
 # Burst A: 6 failures from 198.51.100.7 in 25s (alert on the 5th, no repeat on the 6th).
-# Burst B: 5 keyboard-interactive/pam failures from 198.51.100.9 in 40s, interleaved with burst A's tail (separate group).
+# Burst B: 5 keyboard-interactive failures from 198.51.100.9 in 40s, as sshd with UsePAM really logs them
+# ("error: PAM: Authentication failure", no port), interleaved with burst A's tail (separate group).
+# Burst C: 1 failure plus an rsyslog "message repeated 4 times" summary = 5 failures from 198.51.100.20.
 # Noise: 4 failures from 192.0.2.10 inside the window (below threshold, must not alert).
 Oct 28 14:02:00 web01 sshd[1201]: Failed password for invalid user admin from 198.51.100.7 port 40001 ssh2
 Oct 28 14:02:04 web01 sshd[1203]: Failed password for invalid user test from 198.51.100.7 port 40002 ssh2
@@ -9,11 +11,13 @@ Oct 28 14:02:12 web01 sshd[1207]: Failed password for root from 198.51.100.7 por
 Oct 28 14:02:14 web01 sshd[1209]: Failed password for invalid user oracle from 192.0.2.10 port 51001 ssh2
 Oct 28 14:02:16 web01 sshd[1211]: Failed password for root from 198.51.100.7 port 40005 ssh2
 Oct 28 14:02:18 web01 sshd[1213]: Failed password for invalid user pi from 192.0.2.10 port 51002 ssh2
-Oct 28 14:02:20 web01 sshd[1215]: Failed keyboard-interactive/pam for root from 198.51.100.9 port 33001 ssh2
+Oct 28 14:02:20 web01 sshd[1215]: error: PAM: Authentication failure for root from 198.51.100.9
 Oct 28 14:02:22 web01 sshd[1217]: Failed password for invalid user pi from 192.0.2.10 port 51003 ssh2
 Oct 28 14:02:25 web01 sshd[1219]: Failed password for root from 198.51.100.7 port 40006 ssh2
-Oct 28 14:02:30 web01 sshd[1221]: Failed keyboard-interactive/pam for root from 198.51.100.9 port 33002 ssh2
+Oct 28 14:02:30 web01 sshd[1221]: error: PAM: Authentication failure for root from 198.51.100.9
 Oct 28 14:02:33 web01 sshd[1223]: Failed password for invalid user ftp from 192.0.2.10 port 51004 ssh2
-Oct 28 14:02:40 web01 sshd[1225]: Failed keyboard-interactive/pam for root from 198.51.100.9 port 33003 ssh2
-Oct 28 14:02:50 web01 sshd[1227]: Failed keyboard-interactive/pam for root from 198.51.100.9 port 33004 ssh2
-Oct 28 14:03:00 web01 sshd[1229]: Failed keyboard-interactive/pam for root from 198.51.100.9 port 33005 ssh2
+Oct 28 14:02:40 web01 sshd[1225]: error: PAM: Authentication failure for root from 198.51.100.9
+Oct 28 14:02:50 web01 sshd[1227]: error: PAM: Authentication failure for root from 198.51.100.9
+Oct 28 14:03:00 web01 sshd[1229]: error: PAM: Authentication failure for root from 198.51.100.9
+Oct 28 14:10:00 web01 sshd[1301]: Failed password for root from 198.51.100.20 port 44000 ssh2
+Oct 28 14:10:20 web01 sshd[1301]: message repeated 4 times: [ Failed password for root from 198.51.100.20 port 44000 ssh2]

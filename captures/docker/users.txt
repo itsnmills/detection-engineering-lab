@@ -1,0 +1,15 @@
+admin
+test
+oracle
+pi
+ftp
+ubuntu
+postgres
+git
+ansible
+deploy
+vagrant
+user
+demo
+guest
+jenkins

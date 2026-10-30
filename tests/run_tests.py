@@ -7,7 +7,10 @@
      alerts from that rule file; benign.log must raise none from any rule
   4. Simulation: regenerate it and compare to the committed log, ground truth
      and alerts, then check detections against the ground truth
-  5. Splunk conversion (optional): `sigma check` passes and `sigma convert` through
+  5. Real captures: logs produced by real sshd/sudo/shadow-utils in Docker (captures/raw/, both the
+     default ISO-8601 and the traditional timestamp format) must parse completely, with no extraction
+     gaps, and raise exactly the hand-reviewed alerts in captures/expected_alerts.json
+  6. Splunk conversion (optional): `sigma check` passes and `sigma convert` through
      pipelines/ reproduces the committed conversion/splunk/*.spl. Skipped, and
      reported as skipped, when sigma-cli is not installed.
 """
@@ -189,6 +192,30 @@ def simulation_tests():
 
 
 # 5 ---------------------------------------------------------------------
+def capture_tests():
+    section("5. Real captures (Ubuntu 24.04 sshd/sudo/shadow-utils, see captures/PROVENANCE.md)")
+    expected_path = ROOT / "captures" / "expected_alerts.json"
+    if not expected_path.exists():
+        check(False, "captures/expected_alerts.json exists")
+        return
+    expected = json.loads(expected_path.read_text())["files"]
+    on_disk = sorted(str(p.relative_to(ROOT / "captures" / "raw")) for p in (ROOT / "captures" / "raw").glob("*/*.log"))
+    check(on_disk == sorted(expected), f"every raw capture has reviewed expectations ({len(on_disk)} files)",
+          f"on disk: {on_disk}\nexpected: {sorted(expected)}")
+    for name in sorted(expected):
+        res = run(RULES, [ROOT / "captures" / "raw" / name], YEAR)
+        got = {}
+        for a in res.alerts:
+            got[a.rule_title] = got.get(a.rule_title, 0) + 1
+        want = expected[name]
+        check(res.skipped == 0 and res.gaps == 0 and res.events == want["events"],
+              f"{name}: {res.events} events parsed, 0 unparseable, 0 extraction gaps",
+              f"events {res.events} (want {want['events']}), skipped {res.skipped}, gaps {res.gaps}")
+        check(got == want["alerts"], f"{name}: alerts match the reviewed expectations",
+              f"got {got}\nwant {want['alerts']}")
+
+
+# 6 ---------------------------------------------------------------------
 def find_sigma():
     for cand in (os.environ.get("SIGMA"), shutil.which("sigma"), str(ROOT / ".venv" / "bin" / "sigma")):
         if cand and Path(cand).exists() or (cand and shutil.which(cand)):
@@ -197,10 +224,10 @@ def find_sigma():
 
 
 def conversion_tests():
-    section("5. Splunk conversion (optional)")
+    section("6. Splunk conversion (optional)")
     sigma = find_sigma()
     if not sigma:
-        skipped.append("5. Splunk conversion (install requirements-dev.txt, then set SIGMA=/path/to/sigma or use .venv)")
+        skipped.append("6. Splunk conversion (install requirements-dev.txt, then set SIGMA=/path/to/sigma or use .venv)")
         print("  SKIP  sigma-cli not found; conversion NOT checked")
         return
     chk = subprocess.run([sigma, "check", str(RULES)], capture_output=True, text=True)
@@ -226,6 +253,7 @@ def main():
     lint()
     sample_tests()
     simulation_tests()
+    capture_tests()
     conversion_tests()
     print()
     if failures:

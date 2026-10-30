@@ -3,7 +3,8 @@ Oct 28 02:20:01 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root 
 Oct 28 02:21:10 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/usr/bin/su -
 Oct 28 02:22:30 web01 sudo:      bob : TTY=pts/2 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/zsh
 Oct 28 02:23:45 web01 sudo:    carol : TTY=pts/3 ; PWD=/tmp ; USER=root ; COMMAND=/bin/sh -c 'id'
-# Shell behind env/busybox, other shells, and sudo lines with the optional GROUP / TSID / HOST / ENV fields
+# Shell behind env/busybox, other shells, and sudo lines with the optional GROUP / TSID / HOST / ENV fields.
+# (Stock Ubuntu 24.04 sudo logs TTY= but no TSID=; TSID= appears with Defaults log_input. The parser handles both.)
 Oct 28 02:24:00 web01 sudo:     dave : TTY=pts/4 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/env bash
 Oct 28 02:24:30 web01 sudo:     dave : TTY=pts/4 ; PWD=/tmp ; USER=root ; COMMAND=/bin/busybox sh
 Oct 28 02:25:00 web01 sudo:     erin : TTY=pts/5 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/fish

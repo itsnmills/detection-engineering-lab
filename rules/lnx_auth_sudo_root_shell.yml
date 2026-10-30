@@ -20,6 +20,7 @@ detection:
     selection_base:
         program: sudo
         sudo_target_user: root
+        sudo_outcome: executed
     selection_shell:
         # a shell by basename, optionally behind env or busybox: bash, /usr/local/bin/zsh, fish, env bash
         sudo_command|re: '^(\S*/)?(env\s+(-\S+\s+)*|busybox\s+)?(\S*/)?(ba|rba|z|da|k|c|fi|tc|a|mk)?sh(\s.*)?$'
@@ -29,5 +30,6 @@ detection:
 falsepositives:
     - Administrators running sudo -i or sudo su - for routine maintenance. This is the dominant false positive, so treat the rule as a triage signal and correlate it with a preceding odd login, not as a standalone page.
     - Scripts and one-liners using sudo sh -c '...' or sudo bash -c '...' (installers, curl-pipe-bash setup, Ansible shell modules).
-    - Not covered (asserted in tests/samples/lnx_auth_sudo_root_shell/known_misses.log): sudo -u <service-account> /bin/bash, interpreters that spawn a shell (python -c 'import pty...'), editor shell escapes, and hosts that log sudo to a different file or format.
+    - Refused attempts do not alert: sudo prints the COMMAND= it would have run even when it refuses ("2 incorrect password attempts", "user NOT in sudoers"), and those lines are excluded via sudo_outcome. Real captured examples are in the benign sample.
+    - Not covered (asserted in tests/samples/lnx_auth_sudo_root_shell/known_misses.log): sudo -u <service-account> /bin/bash, interpreters that spawn a shell (python -c 'import pty...'), editor shell escapes, and a refused shell attempt by a user who is not in sudoers (arguably worth its own rule), and hosts that log sudo to a different file or format.
 level: medium

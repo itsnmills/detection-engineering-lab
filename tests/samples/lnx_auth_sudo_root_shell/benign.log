@@ -13,3 +13,7 @@ Oct 28 11:07:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ;
 Oct 28 11:08:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/sbin/shutdown -h +5
 Oct 28 11:09:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/shred -u /tmp/old.key
 Oct 28 11:10:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; GROUP=adm ; TSID=000011 ; COMMAND=/usr/bin/tail -n 50 /var/log/syslog
+# sudo prints the COMMAND= it would have run even when it refuses. Real lines from Ubuntu 24.04 (sudo 1.9.15p5);
+# no shell was started in either case, so neither may alert.
+Oct 30 02:33:30 detlab-victim sudo:    alice : 2 incorrect password attempts ; TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/bash
+Oct 30 02:34:20 detlab-victim sudo:      bob : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/bash

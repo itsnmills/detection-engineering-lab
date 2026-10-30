@@ -19,9 +19,9 @@
             > Oct 28 02:15:26 web01 usermod[2654]: add 'sysupd' to group 'sudo'
 [MEDIUM  ] 2026-10-28 02:17:41  Sudo Used To Spawn A Root Shell
             ATT&CK: T1548.003   host: web01
-            detail: {"sudo_command": "/bin/bash", "sudo_target_user": "root", "user": "sysupd"}
+            detail: {"sudo_command": "/bin/bash", "sudo_outcome": "executed", "sudo_target_user": "root", "user": "sysupd"}
             > Oct 28 02:17:41 web01 sudo:   sysupd : TTY=pts/1 ; PWD=/home/sysupd ; USER=root ; COMMAND=/bin/bash
 [MEDIUM  ] 2026-10-28 16:45:00  Sudo Used To Spawn A Root Shell
             ATT&CK: T1548.003   host: web01
-            detail: {"sudo_command": "/bin/bash", "sudo_target_user": "root", "user": "alice"}
+            detail: {"sudo_command": "/bin/bash", "sudo_outcome": "executed", "sudo_target_user": "root", "user": "alice"}
             > Oct 28 16:45:00 web01 sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash

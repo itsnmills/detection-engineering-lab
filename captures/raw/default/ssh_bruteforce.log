@@ -1,0 +1,105 @@
+2026-10-30T02:26:21.389998+00:00 detlab-victim sshd[26]: Invalid user admin from 172.21.0.3 port 40142
+2026-10-30T02:26:21.393972+00:00 detlab-victim sshd[26]: Received disconnect from 172.21.0.3 port 40142:11: Bye Bye [preauth]
+2026-10-30T02:26:21.394024+00:00 detlab-victim sshd[26]: Disconnected from invalid user admin 172.21.0.3 port 40142 [preauth]
+2026-10-30T02:26:21.668997+00:00 detlab-victim sshd[28]: Invalid user admin from 172.21.0.3 port 40146
+2026-10-30T02:26:21.672738+00:00 detlab-victim sshd[28]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:21.672805+00:00 detlab-victim sshd[28]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:23.832381+00:00 detlab-victim sshd[28]: Failed password for invalid user admin from 172.21.0.3 port 40146 ssh2
+2026-10-30T02:26:25.436365+00:00 detlab-victim sshd[28]: Received disconnect from 172.21.0.3 port 40146:11: Bye Bye [preauth]
+2026-10-30T02:26:25.436403+00:00 detlab-victim sshd[28]: Disconnected from invalid user admin 172.21.0.3 port 40146 [preauth]
+2026-10-30T02:26:25.507526+00:00 detlab-victim sshd[30]: Invalid user test from 172.21.0.3 port 32848
+2026-10-30T02:26:25.509550+00:00 detlab-victim sshd[30]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:25.509579+00:00 detlab-victim sshd[30]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:27.553304+00:00 detlab-victim sshd[30]: Failed password for invalid user test from 172.21.0.3 port 32848 ssh2
+2026-10-30T02:26:27.726473+00:00 detlab-victim sshd[30]: Received disconnect from 172.21.0.3 port 32848:11: Bye Bye [preauth]
+2026-10-30T02:26:27.726603+00:00 detlab-victim sshd[30]: Disconnected from invalid user test 172.21.0.3 port 32848 [preauth]
+2026-10-30T02:26:27.797920+00:00 detlab-victim sshd[32]: Invalid user oracle from 172.21.0.3 port 32852
+2026-10-30T02:26:27.802147+00:00 detlab-victim sshd[32]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:27.802209+00:00 detlab-victim sshd[32]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:30.453358+00:00 detlab-victim sshd[32]: Failed password for invalid user oracle from 172.21.0.3 port 32852 ssh2
+2026-10-30T02:26:30.645375+00:00 detlab-victim sshd[32]: Received disconnect from 172.21.0.3 port 32852:11: Bye Bye [preauth]
+2026-10-30T02:26:30.645446+00:00 detlab-victim sshd[32]: Disconnected from invalid user oracle 172.21.0.3 port 32852 [preauth]
+2026-10-30T02:26:30.716927+00:00 detlab-victim sshd[34]: Invalid user pi from 172.21.0.3 port 32864
+2026-10-30T02:26:30.720814+00:00 detlab-victim sshd[34]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:30.720882+00:00 detlab-victim sshd[34]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:32.448931+00:00 detlab-victim sshd[34]: Failed password for invalid user pi from 172.21.0.3 port 32864 ssh2
+2026-10-30T02:26:33.046866+00:00 detlab-victim sshd[34]: Received disconnect from 172.21.0.3 port 32864:11: Bye Bye [preauth]
+2026-10-30T02:26:33.046925+00:00 detlab-victim sshd[34]: Disconnected from invalid user pi 172.21.0.3 port 32864 [preauth]
+2026-10-30T02:26:33.117042+00:00 detlab-victim sshd[36]: Invalid user ftp from 172.21.0.3 port 32868
+2026-10-30T02:26:33.120884+00:00 detlab-victim sshd[36]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:33.120951+00:00 detlab-victim sshd[36]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:35.260507+00:00 detlab-victim sshd[36]: Failed password for invalid user ftp from 172.21.0.3 port 32868 ssh2
+2026-10-30T02:26:36.526357+00:00 detlab-victim sshd[36]: Received disconnect from 172.21.0.3 port 32868:11: Bye Bye [preauth]
+2026-10-30T02:26:36.526435+00:00 detlab-victim sshd[36]: Disconnected from invalid user ftp 172.21.0.3 port 32868 [preauth]
+2026-10-30T02:26:36.590700+00:00 detlab-victim sshd[38]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=ubuntu
+2026-10-30T02:26:38.810528+00:00 detlab-victim sshd[38]: Failed password for ubuntu from 172.21.0.3 port 45768 ssh2
+2026-10-30T02:26:40.063288+00:00 detlab-victim sshd[38]: Received disconnect from 172.21.0.3 port 45768:11: Bye Bye [preauth]
+2026-10-30T02:26:40.063390+00:00 detlab-victim sshd[38]: Disconnected from authenticating user ubuntu 172.21.0.3 port 45768 [preauth]
+2026-10-30T02:26:40.125157+00:00 detlab-victim sshd[40]: Invalid user postgres from 172.21.0.3 port 45776
+2026-10-30T02:26:40.129150+00:00 detlab-victim sshd[40]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:40.129207+00:00 detlab-victim sshd[40]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:41.897276+00:00 detlab-victim sshd[40]: Failed password for invalid user postgres from 172.21.0.3 port 45776 ssh2
+2026-10-30T02:26:42.132381+00:00 detlab-victim sshd[40]: Received disconnect from 172.21.0.3 port 45776:11: Bye Bye [preauth]
+2026-10-30T02:26:42.132442+00:00 detlab-victim sshd[40]: Disconnected from invalid user postgres 172.21.0.3 port 45776 [preauth]
+2026-10-30T02:26:42.202372+00:00 detlab-victim sshd[42]: Invalid user git from 172.21.0.3 port 45786
+2026-10-30T02:26:42.206055+00:00 detlab-victim sshd[42]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:42.206108+00:00 detlab-victim sshd[42]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:44.250029+00:00 detlab-victim sshd[42]: Failed password for invalid user git from 172.21.0.3 port 45786 ssh2
+2026-10-30T02:26:45.873758+00:00 detlab-victim sshd[42]: Received disconnect from 172.21.0.3 port 45786:11: Bye Bye [preauth]
+2026-10-30T02:26:45.873822+00:00 detlab-victim sshd[42]: Disconnected from invalid user git 172.21.0.3 port 45786 [preauth]
+2026-10-30T02:26:45.945574+00:00 detlab-victim sshd[44]: Invalid user ansible from 172.21.0.3 port 47280
+2026-10-30T02:26:45.949851+00:00 detlab-victim sshd[44]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:45.949888+00:00 detlab-victim sshd[44]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:48.405264+00:00 detlab-victim sshd[44]: Failed password for invalid user ansible from 172.21.0.3 port 47280 ssh2
+2026-10-30T02:26:50.179915+00:00 detlab-victim sshd[44]: Received disconnect from 172.21.0.3 port 47280:11: Bye Bye [preauth]
+2026-10-30T02:26:50.179979+00:00 detlab-victim sshd[44]: Disconnected from invalid user ansible 172.21.0.3 port 47280 [preauth]
+2026-10-30T02:26:50.239660+00:00 detlab-victim sshd[46]: Invalid user deploy from 172.21.0.3 port 47290
+2026-10-30T02:26:50.241991+00:00 detlab-victim sshd[46]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:50.242023+00:00 detlab-victim sshd[46]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:52.717354+00:00 detlab-victim sshd[46]: Failed password for invalid user deploy from 172.21.0.3 port 47290 ssh2
+2026-10-30T02:26:53.767108+00:00 detlab-victim sshd[46]: Received disconnect from 172.21.0.3 port 47290:11: Bye Bye [preauth]
+2026-10-30T02:26:53.767177+00:00 detlab-victim sshd[46]: Disconnected from invalid user deploy 172.21.0.3 port 47290 [preauth]
+2026-10-30T02:26:53.835505+00:00 detlab-victim sshd[48]: Invalid user vagrant from 172.21.0.3 port 47302
+2026-10-30T02:26:53.837223+00:00 detlab-victim sshd[48]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:53.837248+00:00 detlab-victim sshd[48]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:26:56.054742+00:00 detlab-victim sshd[48]: Failed password for invalid user vagrant from 172.21.0.3 port 47302 ssh2
+2026-10-30T02:26:57.417822+00:00 detlab-victim sshd[48]: Received disconnect from 172.21.0.3 port 47302:11: Bye Bye [preauth]
+2026-10-30T02:26:57.417902+00:00 detlab-victim sshd[48]: Disconnected from invalid user vagrant 172.21.0.3 port 47302 [preauth]
+2026-10-30T02:26:57.488930+00:00 detlab-victim sshd[50]: Invalid user user from 172.21.0.3 port 51494
+2026-10-30T02:26:57.493011+00:00 detlab-victim sshd[50]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:26:57.493064+00:00 detlab-victim sshd[50]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:27:00.262899+00:00 detlab-victim sshd[50]: Failed password for invalid user user from 172.21.0.3 port 51494 ssh2
+2026-10-30T02:27:00.537609+00:00 detlab-victim sshd[50]: Received disconnect from 172.21.0.3 port 51494:11: Bye Bye [preauth]
+2026-10-30T02:27:00.537670+00:00 detlab-victim sshd[50]: Disconnected from invalid user user 172.21.0.3 port 51494 [preauth]
+2026-10-30T02:27:00.608095+00:00 detlab-victim sshd[52]: Invalid user demo from 172.21.0.3 port 51498
+2026-10-30T02:27:00.613392+00:00 detlab-victim sshd[52]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:27:00.613513+00:00 detlab-victim sshd[52]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:27:02.461845+00:00 detlab-victim sshd[52]: Failed password for invalid user demo from 172.21.0.3 port 51498 ssh2
+2026-10-30T02:27:02.690396+00:00 detlab-victim sshd[52]: Received disconnect from 172.21.0.3 port 51498:11: Bye Bye [preauth]
+2026-10-30T02:27:02.690450+00:00 detlab-victim sshd[52]: Disconnected from invalid user demo 172.21.0.3 port 51498 [preauth]
+2026-10-30T02:27:02.759444+00:00 detlab-victim sshd[54]: Invalid user guest from 172.21.0.3 port 51504
+2026-10-30T02:27:02.761411+00:00 detlab-victim sshd[54]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:27:02.761442+00:00 detlab-victim sshd[54]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:27:05.215187+00:00 detlab-victim sshd[54]: Failed password for invalid user guest from 172.21.0.3 port 51504 ssh2
+2026-10-30T02:27:05.478690+00:00 detlab-victim sshd[54]: Received disconnect from 172.21.0.3 port 51504:11: Bye Bye [preauth]
+2026-10-30T02:27:05.478757+00:00 detlab-victim sshd[54]: Disconnected from invalid user guest 172.21.0.3 port 51504 [preauth]
+2026-10-30T02:27:05.548040+00:00 detlab-victim sshd[56]: Invalid user jenkins from 172.21.0.3 port 60534
+2026-10-30T02:27:05.552065+00:00 detlab-victim sshd[56]: pam_unix(sshd:auth): check pass; user unknown
+2026-10-30T02:27:05.552152+00:00 detlab-victim sshd[56]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3 
+2026-10-30T02:27:07.751922+00:00 detlab-victim sshd[56]: Failed password for invalid user jenkins from 172.21.0.3 port 60534 ssh2
+2026-10-30T02:27:08.127476+00:00 detlab-victim sshd[56]: Connection closed by invalid user jenkins 172.21.0.3 port 60534 [preauth]
+2026-10-30T02:27:08.267250+00:00 detlab-victim sshd[58]: Received disconnect from 172.21.0.3 port 60536:11: Bye Bye [preauth]
+2026-10-30T02:27:08.267280+00:00 detlab-victim sshd[58]: Disconnected from authenticating user root 172.21.0.3 port 60536 [preauth]
+2026-10-30T02:27:08.616916+00:00 detlab-victim sshd[60]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=root
+2026-10-30T02:27:10.896693+00:00 detlab-victim sshd[60]: Failed password for root from 172.21.0.3 port 60540 ssh2
+2026-10-30T02:27:26.093514+00:00 detlab-victim sshd[60]: message repeated 5 times: [ Failed password for root from 172.21.0.3 port 60540 ssh2]
+2026-10-30T02:27:26.712020+00:00 detlab-victim sshd[60]: error: maximum authentication attempts exceeded for root from 172.21.0.3 port 60540 ssh2 [preauth]
+2026-10-30T02:27:26.712061+00:00 detlab-victim sshd[60]: Disconnecting authenticating user root 172.21.0.3 port 60540: Too many authentication failures [preauth]
+2026-10-30T02:27:26.712831+00:00 detlab-victim sshd[60]: PAM 5 more authentication failures; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=root
+2026-10-30T02:27:26.712843+00:00 detlab-victim sshd[60]: PAM service(sshd) ignoring max retries; 6 > 3
+2026-10-30T02:27:55.824664+00:00 detlab-victim sshd[62]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=root
+2026-10-30T02:27:58.224644+00:00 detlab-victim sshd[62]: Failed password for root from 172.21.0.3 port 55890 ssh2
+2026-10-30T02:28:06.233706+00:00 detlab-victim sshd[62]: message repeated 3 times: [ Failed password for root from 172.21.0.3 port 55890 ssh2]
+2026-10-30T02:28:06.473487+00:00 detlab-victim sshd[62]: Accepted password for root from 172.21.0.3 port 55890 ssh2
+2026-10-30T02:28:06.476286+00:00 detlab-victim sshd[62]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+2026-10-30T02:28:06.495467+00:00 detlab-victim sshd[62]: pam_unix(sshd:session): session closed for user root

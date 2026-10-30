@@ -1,0 +1,25 @@
+Oct 30 02:34:27 detlab-victim useradd[388]: new group: name=backdoor, GID=1003
+Oct 30 02:34:27 detlab-victim useradd[388]: new user: name=backdoor, UID=1003, GID=1003, home=/home/backdoor, shell=/bin/bash, from=none
+Oct 30 02:34:27 detlab-victim useradd[396]: new group: name=u2, GID=1004
+Oct 30 02:34:27 detlab-victim useradd[396]: new user: name=u2, UID=1004, GID=1004, home=/home/u2, shell=/bin/bash, from=none
+Oct 30 02:34:27 detlab-victim useradd[396]: add 'u2' to group 'sudo'
+Oct 30 02:34:27 detlab-victim useradd[396]: add 'u2' to shadow group 'sudo'
+Oct 30 02:34:27 detlab-victim groupadd[407]: group added to /etc/group: name=u3, GID=1005
+Oct 30 02:34:27 detlab-victim groupadd[407]: group added to /etc/gshadow: name=u3
+Oct 30 02:34:27 detlab-victim groupadd[407]: new group: name=u3, GID=1005
+Oct 30 02:34:27 detlab-victim useradd[414]: new user: name=u3, UID=1005, GID=1005, home=/home/u3, shell=/bin/bash, from=none
+Oct 30 02:34:27 detlab-victim chfn[427]: changed user 'u3' information
+Oct 30 02:34:27 detlab-victim gpasswd[435]: members of group users set by root to u3
+Oct 30 02:34:27 detlab-victim usermod[441]: add 'backdoor' to group 'sudo'
+Oct 30 02:34:27 detlab-victim usermod[441]: add 'backdoor' to shadow group 'sudo'
+Oct 30 02:34:27 detlab-victim gpasswd[448]: user bob added by root to group sudo
+Oct 30 02:34:27 detlab-victim gpasswd[454]: user bob removed by root from group sudo
+Oct 30 02:34:27 detlab-victim useradd[464]: new user: name=svc1, UID=102, GID=65534, home=/nonexistent, shell=/usr/sbin/nologin, from=none
+Oct 30 02:34:27 detlab-victim usermod[472]: add 'bob' to group 'dialout'
+Oct 30 02:34:27 detlab-victim usermod[472]: add 'bob' to shadow group 'dialout'
+Oct 30 02:34:27 detlab-victim userdel[482]: delete user 'u3'
+Oct 30 02:34:27 detlab-victim userdel[482]: delete 'u3' from group 'users'
+Oct 30 02:34:27 detlab-victim userdel[482]: removed group 'u3' owned by 'u3'
+Oct 30 02:34:27 detlab-victim userdel[482]: removed shadow group 'u3' owned by 'u3'
+Oct 30 02:34:27 detlab-victim userdel[482]: delete 'u3' from shadow group 'users'
+Oct 30 02:34:27 detlab-victim passwd[491]: pam_unix(passwd:chauthtok): password changed for alice

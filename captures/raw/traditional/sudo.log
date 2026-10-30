@@ -1,0 +1,132 @@
+Oct 30 02:32:24 detlab-victim sshd[145]: Accepted publickey for alice from 172.21.0.3 port 46578 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:24 detlab-victim sshd[145]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:24 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/bash
+Oct 30 02:32:24 detlab-victim sudo: pam_unix(sudo-i:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:26 detlab-victim sudo: pam_unix(sudo-i:session): session closed for user root
+Oct 30 02:32:26 detlab-victim sshd[145]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:26 detlab-victim sshd[156]: Received disconnect from 172.21.0.3 port 46578:11: disconnected by user
+Oct 30 02:32:26 detlab-victim sshd[156]: Disconnected from user alice 172.21.0.3 port 46578
+Oct 30 02:32:26 detlab-victim sshd[145]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:26 detlab-victim sshd[164]: Accepted publickey for alice from 172.21.0.3 port 39594 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:26 detlab-victim sshd[164]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:26 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash
+Oct 30 02:32:26 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:28 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:28 detlab-victim sshd[164]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:28 detlab-victim sshd[175]: Received disconnect from 172.21.0.3 port 39594:11: disconnected by user
+Oct 30 02:32:28 detlab-victim sshd[175]: Disconnected from user alice 172.21.0.3 port 39594
+Oct 30 02:32:28 detlab-victim sshd[164]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:28 detlab-victim sshd[181]: Accepted publickey for alice from 172.21.0.3 port 39598 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:28 detlab-victim sshd[181]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:28 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/bash
+Oct 30 02:32:28 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:30 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:30 detlab-victim sshd[181]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:30 detlab-victim sshd[192]: Received disconnect from 172.21.0.3 port 39598:11: disconnected by user
+Oct 30 02:32:30 detlab-victim sshd[192]: Disconnected from user alice 172.21.0.3 port 39598
+Oct 30 02:32:30 detlab-victim sshd[181]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:30 detlab-victim sshd[198]: Accepted publickey for alice from 172.21.0.3 port 39606 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:30 detlab-victim sshd[198]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:30 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/sh -c id
+Oct 30 02:32:30 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:30 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:30 detlab-victim sshd[198]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:30 detlab-victim sshd[209]: Received disconnect from 172.21.0.3 port 39606:11: disconnected by user
+Oct 30 02:32:30 detlab-victim sshd[209]: Disconnected from user alice 172.21.0.3 port 39606
+Oct 30 02:32:30 detlab-victim sshd[198]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:32 detlab-victim sshd[214]: Accepted publickey for alice from 172.21.0.3 port 39616 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:32 detlab-victim sshd[214]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:32 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/env bash
+Oct 30 02:32:32 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:34 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:34 detlab-victim sshd[214]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:34 detlab-victim sshd[225]: Received disconnect from 172.21.0.3 port 39616:11: disconnected by user
+Oct 30 02:32:34 detlab-victim sshd[225]: Disconnected from user alice 172.21.0.3 port 39616
+Oct 30 02:32:34 detlab-victim sshd[214]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:34 detlab-victim sshd[231]: Accepted publickey for alice from 172.21.0.3 port 39624 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:34 detlab-victim sshd[231]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:34 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/su -
+Oct 30 02:32:34 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:34 detlab-victim su[245]: (to root) root on pts/1
+Oct 30 02:32:34 detlab-victim su[245]: pam_limits(su-l:session): Could not set limit for 'core' to soft=-1, hard=-1: Operation not permitted; uid=0,euid=0
+Oct 30 02:32:34 detlab-victim su[245]: pam_unix(su-l:session): session opened for user root(uid=0) by alice(uid=0)
+Oct 30 02:32:36 detlab-victim su[245]: pam_unix(su-l:session): session closed for user root
+Oct 30 02:32:36 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:36 detlab-victim sshd[231]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:36 detlab-victim sshd[242]: Received disconnect from 172.21.0.3 port 39624:11: disconnected by user
+Oct 30 02:32:36 detlab-victim sshd[242]: Disconnected from user alice 172.21.0.3 port 39624
+Oct 30 02:32:36 detlab-victim sshd[231]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:36 detlab-victim sshd[251]: Accepted publickey for alice from 172.21.0.3 port 42648 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:36 detlab-victim sshd[251]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:36 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=bob ; COMMAND=/usr/bin/bash
+Oct 30 02:32:36 detlab-victim sudo: pam_unix(sudo:session): session opened for user bob(uid=1002) by alice(uid=1001)
+Oct 30 02:32:38 detlab-victim sudo: pam_unix(sudo:session): session closed for user bob
+Oct 30 02:32:38 detlab-victim sshd[251]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:38 detlab-victim sshd[262]: Received disconnect from 172.21.0.3 port 42648:11: disconnected by user
+Oct 30 02:32:38 detlab-victim sshd[262]: Disconnected from user alice 172.21.0.3 port 42648
+Oct 30 02:32:38 detlab-victim sshd[251]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:38 detlab-victim sshd[268]: Accepted publickey for alice from 172.21.0.3 port 42664 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:38 detlab-victim sshd[268]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:38 detlab-victim sudo:    alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/ls -la /root
+Oct 30 02:32:38 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:32:38 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:32:38 detlab-victim sshd[268]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:32:38 detlab-victim sshd[279]: Received disconnect from 172.21.0.3 port 42664:11: disconnected by user
+Oct 30 02:32:38 detlab-victim sshd[279]: Disconnected from user alice 172.21.0.3 port 42664
+Oct 30 02:32:38 detlab-victim sshd[268]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:40 detlab-victim sshd[283]: Accepted publickey for alice from 172.21.0.3 port 42680 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:40 detlab-victim sshd[283]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:40 detlab-victim sudo: pam_unix(sudo:auth): authentication failure; logname=alice uid=1001 euid=0 tty=/dev/pts/0 ruser=alice rhost=  user=alice
+Oct 30 02:33:05 detlab-victim sshd[294]: Received disconnect from 172.21.0.3 port 42680:11: disconnected by user
+Oct 30 02:33:05 detlab-victim sshd[294]: Disconnected from user alice 172.21.0.3 port 42680
+Oct 30 02:33:05 detlab-victim sshd[283]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:33:05 detlab-victim sshd[283]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:33:05 detlab-victim sudo: pam_unix(sudo:auth): conversation failed
+Oct 30 02:33:05 detlab-victim sudo: pam_unix(sudo:auth): auth could not identify password for [alice]
+Oct 30 02:33:05 detlab-victim sudo:    alice : 2 incorrect password attempts ; TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/id
+Oct 30 02:33:05 detlab-victim sshd[296]: Accepted publickey for alice from 172.21.0.3 port 46000 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:33:05 detlab-victim sshd[296]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:33:05 detlab-victim sudo: pam_unix(sudo:auth): authentication failure; logname=alice uid=1001 euid=0 tty=/dev/pts/0 ruser=alice rhost=  user=alice
+Oct 30 02:33:30 detlab-victim sshd[307]: Received disconnect from 172.21.0.3 port 46000:11: disconnected by user
+Oct 30 02:33:30 detlab-victim sshd[307]: Disconnected from user alice 172.21.0.3 port 46000
+Oct 30 02:33:30 detlab-victim sshd[296]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:33:30 detlab-victim sshd[296]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:33:30 detlab-victim sudo: pam_unix(sudo:auth): conversation failed
+Oct 30 02:33:30 detlab-victim sudo: pam_unix(sudo:auth): auth could not identify password for [alice]
+Oct 30 02:33:30 detlab-victim sudo:    alice : 2 incorrect password attempts ; TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/bash
+Oct 30 02:33:30 detlab-victim sshd[309]: Accepted password for bob from 172.21.0.3 port 58772 ssh2
+Oct 30 02:33:30 detlab-victim sshd[309]: pam_unix(sshd:session): session opened for user bob(uid=1002) by bob(uid=0)
+Oct 30 02:33:55 detlab-victim sshd[320]: Received disconnect from 172.21.0.3 port 58772:11: disconnected by user
+Oct 30 02:33:55 detlab-victim sshd[320]: Disconnected from user bob 172.21.0.3 port 58772
+Oct 30 02:33:55 detlab-victim sshd[309]: pam_unix(sshd:session): session closed for user bob
+Oct 30 02:33:55 detlab-victim sshd[309]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:33:55 detlab-victim sudo: pam_unix(sudo:auth): conversation failed
+Oct 30 02:33:55 detlab-victim sudo: pam_unix(sudo:auth): auth could not identify password for [bob]
+Oct 30 02:33:55 detlab-victim sudo:      bob : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/id
+Oct 30 02:33:55 detlab-victim sshd[322]: Accepted password for bob from 172.21.0.3 port 45690 ssh2
+Oct 30 02:33:55 detlab-victim sshd[322]: pam_unix(sshd:session): session opened for user bob(uid=1002) by bob(uid=0)
+Oct 30 02:34:20 detlab-victim sshd[333]: Received disconnect from 172.21.0.3 port 45690:11: disconnected by user
+Oct 30 02:34:20 detlab-victim sshd[333]: Disconnected from user bob 172.21.0.3 port 45690
+Oct 30 02:34:20 detlab-victim sshd[322]: pam_unix(sshd:session): session closed for user bob
+Oct 30 02:34:20 detlab-victim sshd[322]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:34:20 detlab-victim sudo: pam_unix(sudo:auth): conversation failed
+Oct 30 02:34:20 detlab-victim sudo: pam_unix(sudo:auth): auth could not identify password for [bob]
+Oct 30 02:34:20 detlab-victim sudo:      bob : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/bash
+Oct 30 02:34:20 detlab-victim sshd[342]: Accepted publickey for alice from 172.21.0.3 port 54662 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:34:20 detlab-victim sshd[342]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:34:20 detlab-victim sudo:    alice : HOST=detlab-victim ; TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/ls -la /root
+Oct 30 02:34:20 detlab-victim sudo: pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:34:20 detlab-victim sudo: pam_unix(sudo:session): session closed for user root
+Oct 30 02:34:20 detlab-victim sshd[342]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:34:20 detlab-victim sshd[353]: Received disconnect from 172.21.0.3 port 54662:11: disconnected by user
+Oct 30 02:34:20 detlab-victim sshd[353]: Disconnected from user alice 172.21.0.3 port 54662
+Oct 30 02:34:20 detlab-victim sshd[342]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:34:22 detlab-victim sshd[357]: Accepted publickey for alice from 172.21.0.3 port 54678 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:34:22 detlab-victim sshd[357]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:34:22 detlab-victim sudo:    alice : HOST=detlab-victim ; TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/bash
+Oct 30 02:34:22 detlab-victim sudo: pam_unix(sudo-i:session): session opened for user root(uid=0) by alice(uid=1001)
+Oct 30 02:34:24 detlab-victim sudo: pam_unix(sudo-i:session): session closed for user root
+Oct 30 02:34:24 detlab-victim sshd[357]: syslogin_perform_logout: logout() returned an error
+Oct 30 02:34:24 detlab-victim sshd[368]: Received disconnect from 172.21.0.3 port 54678:11: disconnected by user
+Oct 30 02:34:24 detlab-victim sshd[368]: Disconnected from user alice 172.21.0.3 port 54678
+Oct 30 02:34:24 detlab-victim sshd[357]: pam_unix(sshd:session): session closed for user alice

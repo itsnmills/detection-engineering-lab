@@ -87,6 +87,7 @@
     ],
     "detail": {
       "sudo_command": "/bin/bash",
+      "sudo_outcome": "executed",
       "sudo_target_user": "root",
       "user": "sysupd"
     },
@@ -105,6 +106,7 @@
     ],
     "detail": {
       "sudo_command": "/bin/bash",
+      "sudo_outcome": "executed",
       "sudo_target_user": "root",
       "user": "alice"
     },

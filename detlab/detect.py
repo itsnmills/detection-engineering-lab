@@ -46,13 +46,17 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rules", default="rules")
     ap.add_argument("--logs", nargs="+", required=True)
-    ap.add_argument("--year", type=int, required=True, help="syslog lines carry no year")
+    ap.add_argument("--year", type=int, default=None,
+                    help="needed only for RFC 3164 lines ('Oct 30 02:26:21 ...'), which carry no year")
     ap.add_argument("--format", choices=["text", "json"], default="text")
     args = ap.parse_args(argv)
     try:
         alerts, n_events, skipped, gaps = run(args.rules, args.logs, args.year)
     except RuleError as exc:
         print(f"rule error: {exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.format == "json":
         print(json.dumps([a.as_dict() for a in alerts], indent=2, sort_keys=True))

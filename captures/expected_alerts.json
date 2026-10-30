@@ -1,0 +1,57 @@
+{
+  "_comment": "Alerts expected from the real Ubuntu 24.04 captures in captures/raw/. Each alert was reviewed by hand against the log line that caused it (see captures/FINDINGS.md). Counts are per rule title.",
+  "files": {
+    "default/ssh_bruteforce.log": {
+      "events": 111,
+      "alerts": {
+        "SSH Password Brute Force From One Source": 1,
+        "Successful SSH Root Login With Password": 1
+      }
+    },
+    "default/ssh_logins.log": {
+      "events": 30,
+      "alerts": {
+        "Successful SSH Root Login With Password": 1
+      }
+    },
+    "default/sudo.log": {
+      "events": 132,
+      "alerts": {
+        "Sudo Used To Spawn A Root Shell": 7
+      }
+    },
+    "default/accounts.log": {
+      "events": 25,
+      "alerts": {
+        "Local Interactive User Account Created": 3,
+        "User Added To A Privileged Local Group": 3
+      }
+    },
+    "traditional/ssh_bruteforce.log": {
+      "events": 111,
+      "alerts": {
+        "SSH Password Brute Force From One Source": 1,
+        "Successful SSH Root Login With Password": 1
+      }
+    },
+    "traditional/ssh_logins.log": {
+      "events": 30,
+      "alerts": {
+        "Successful SSH Root Login With Password": 1
+      }
+    },
+    "traditional/sudo.log": {
+      "events": 132,
+      "alerts": {
+        "Sudo Used To Spawn A Root Shell": 7
+      }
+    },
+    "traditional/accounts.log": {
+      "events": 25,
+      "alerts": {
+        "Local Interactive User Account Created": 3,
+        "User Added To A Privileged Local Group": 3
+      }
+    }
+  }
+}

@@ -75,6 +75,45 @@ class ParserTests(unittest.TestCase):
         ok = parse_line("Oct  8 10:00:00 h usermod[1]: change user 'bob' shell from '/bin/sh' to '/bin/bash'", 2026)
         self.assertFalse(ok.extraction_gap)
 
+    def test_iso8601_envelope_needs_no_year_and_normalizes_to_utc(self):
+        e = parse_line("2026-10-30T02:26:21.389998+00:00 detlab-victim sshd[26]: Failed password for root "
+                       "from 172.21.0.3 port 40142 ssh2")
+        self.assertEqual((e.time.isoformat(), e.get("host"), e.get("src_ip")),
+                         ("2026-10-30T02:26:21.389998", "detlab-victim", "172.21.0.3"))
+        east = parse_line("2026-10-30T04:26:21+02:00 h sshd[1]: Accepted password for root from 1.1.1.1 port 1 ssh2")
+        zulu = parse_line("2026-10-30T02:26:21Z h sshd[1]: Accepted password for root from 1.1.1.1 port 1 ssh2")
+        self.assertEqual(east.time, zulu.time)
+
+    def test_rfc3164_without_year_is_an_error_not_a_silent_skip(self):
+        with self.assertRaises(ValueError):
+            parse_line("Oct  8 10:00:00 h sshd[1]: Failed password for x from 1.1.1.1 port 1 ssh2")
+
+    def test_repeated_message_summary_is_expanded(self):
+        lines = ["Oct 30 02:31:11 h sshd[61]: Failed password for root from 172.21.0.3 port 42296 ssh2",
+                 "Oct 30 02:31:26 h sshd[61]: message repeated 5 times: [ Failed password for root from "
+                 "172.21.0.3 port 42296 ssh2]"]
+        events, skipped = parse_lines(lines, 2026)
+        self.assertEqual((len(events), skipped), (6, 0))
+        self.assertTrue(all(e.get("auth_outcome") == "failure" and e.get("src_ip") == "172.21.0.3" for e in events))
+        self.assertFalse(any(e.extraction_gap for e in events))
+
+    def test_pam_keyboard_interactive_failure(self):
+        e = parse_line("Oct 30 02:32:17 h sshd[134]: error: PAM: Authentication failure for alice from 172.21.0.3", 2026)
+        self.assertEqual((e.get("auth_outcome"), e.get("auth_method"), e.get("user"), e.get("src_ip")),
+                         ("failure", "keyboard-interactive/pam", "alice", "172.21.0.3"))
+        e = parse_line("Oct 30 02:32:17 h sshd[134]: error: PAM: Authentication failure for illegal user x from 1.2.3.4", 2026)
+        self.assertEqual(e.get("user"), "x")
+        odd = parse_line("Oct 30 02:32:17 h sshd[134]: error: PAM: Authentication failure", 2026)
+        self.assertTrue(odd.extraction_gap)
+
+    def test_sudo_outcome_separates_refused_from_executed(self):
+        ran = parse_line("Oct  8 10:00:00 h sudo:   a : TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/bin/bash", 2026)
+        bad_pw = parse_line("Oct  8 10:00:00 h sudo:   a : 2 incorrect password attempts ; TTY=pts/0 ; PWD=/ ; "
+                            "USER=root ; COMMAND=/usr/bin/bash", 2026)
+        not_allowed = parse_line("Oct  8 10:00:00 h sudo:   b : user NOT in sudoers ; TTY=pts/0 ; PWD=/ ; "
+                                 "USER=root ; COMMAND=/usr/bin/bash", 2026)
+        self.assertEqual([e.get("sudo_outcome") for e in (ran, bad_pw, not_allowed)], ["executed", "denied", "denied"])
+
     def test_garbage_and_comments(self):
         events, skipped = parse_lines(["# note", "", "not a syslog line", "Oct 28 10:00:00 h cron[1]: ok"], 2026)
         self.assertEqual((len(events), skipped), (1, 1))
@@ -215,6 +254,19 @@ class RealRuleTests(unittest.TestCase):
         secs = ["10:01:50", "10:01:55", "10:02:00", "10:02:05", "10:02:10"]
         lines = [f"Oct 28 {t} web01 sshd[1]: Failed password for root from 1.2.3.4 port 1 ssh2" for t in secs]
         self.assertEqual(len(self.alerts(*lines)), 1)
+
+    def test_pam_failures_and_repeat_summaries_count_toward_brute_force(self):
+        pam = [f"Oct 28 10:00:0{i} h1 sshd[1]: error: PAM: Authentication failure for root from 1.2.3.4" for i in range(5)]
+        self.assertEqual(len(self.alerts(*pam)), 1)
+        repeated = ["Oct 28 10:00:00 h1 sshd[1]: Failed password for root from 1.2.3.4 port 9 ssh2",
+                    "Oct 28 10:00:05 h1 sshd[1]: message repeated 4 times: [ Failed password for root from 1.2.3.4 port 9 ssh2]"]
+        self.assertEqual(len(self.alerts(*repeated)), 1)
+        self.assertEqual(self.alerts(repeated[0], repeated[1].replace("4 times", "3 times")), [])
+
+    def test_refused_sudo_shell_attempts_do_not_alert(self):
+        for reason in ("2 incorrect password attempts", "user NOT in sudoers"):
+            line = f"Oct 28 10:00:00 h sudo:   a : {reason} ; TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/usr/bin/bash"
+            self.assertEqual(self.alerts(line), [], reason)
 
     def test_publickey_root_login_does_not_alert(self):
         self.assertEqual(self.alerts("Oct 28 10:00:00 h sshd[1]: Accepted publickey for root from 1.2.3.4 port 1 ssh2"), [])

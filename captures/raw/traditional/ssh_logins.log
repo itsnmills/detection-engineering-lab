@@ -1,0 +1,30 @@
+Oct 30 02:32:11 detlab-victim sshd[80]: Accepted password for alice from 172.21.0.3 port 37954 ssh2
+Oct 30 02:32:11 detlab-victim sshd[80]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:11 detlab-victim sshd[91]: Received disconnect from 172.21.0.3 port 37954:11: disconnected by user
+Oct 30 02:32:11 detlab-victim sshd[91]: Disconnected from user alice 172.21.0.3 port 37954
+Oct 30 02:32:11 detlab-victim sshd[80]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:11 detlab-victim sshd[93]: Accepted publickey for alice from 172.21.0.3 port 37966 ssh2: ED25519 SHA256:LzYyGP25okFkMoVPx3IyCRBXfMh6OCUqoqTsaUO2Qn4
+Oct 30 02:32:11 detlab-victim sshd[93]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:11 detlab-victim sshd[104]: Received disconnect from 172.21.0.3 port 37966:11: disconnected by user
+Oct 30 02:32:11 detlab-victim sshd[104]: Disconnected from user alice 172.21.0.3 port 37966
+Oct 30 02:32:11 detlab-victim sshd[93]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:11 detlab-victim sshd[106]: Accepted password for root from 172.21.0.3 port 37982 ssh2
+Oct 30 02:32:11 detlab-victim sshd[106]: pam_unix(sshd:session): session opened for user root(uid=0) by root(uid=0)
+Oct 30 02:32:12 detlab-victim sshd[106]: Received disconnect from 172.21.0.3 port 37982:11: disconnected by user
+Oct 30 02:32:12 detlab-victim sshd[106]: Disconnected from user root 172.21.0.3 port 37982
+Oct 30 02:32:12 detlab-victim sshd[106]: pam_unix(sshd:session): session closed for user root
+Oct 30 02:32:12 detlab-victim sshd[118]: Accepted keyboard-interactive/pam for alice from 172.21.0.3 port 37984 ssh2
+Oct 30 02:32:12 detlab-victim sshd[118]: pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+Oct 30 02:32:12 detlab-victim sshd[130]: Received disconnect from 172.21.0.3 port 37984:11: disconnected by user
+Oct 30 02:32:12 detlab-victim sshd[130]: Disconnected from user alice 172.21.0.3 port 37984
+Oct 30 02:32:12 detlab-victim sshd[118]: pam_unix(sshd:session): session closed for user alice
+Oct 30 02:32:12 detlab-victim sshd[132]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=alice
+Oct 30 02:32:14 detlab-victim sshd[132]: Failed password for alice from 172.21.0.3 port 38000 ssh2
+Oct 30 02:32:14 detlab-victim sshd[132]: Connection closed by authenticating user alice 172.21.0.3 port 38000 [preauth]
+Oct 30 02:32:15 detlab-victim sshd[136]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=alice
+Oct 30 02:32:17 detlab-victim sshd[134]: error: PAM: Authentication failure for alice from 172.21.0.3
+Oct 30 02:32:17 detlab-victim sshd[137]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=alice
+Oct 30 02:32:19 detlab-victim sshd[134]: error: PAM: Authentication failure for alice from 172.21.0.3
+Oct 30 02:32:19 detlab-victim sshd[138]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=172.21.0.3  user=alice
+Oct 30 02:32:21 detlab-victim sshd[134]: error: PAM: Authentication failure for alice from 172.21.0.3
+Oct 30 02:32:21 detlab-victim sshd[134]: Connection closed by authenticating user alice 172.21.0.3 port 46564 [preauth]

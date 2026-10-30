@@ -20,3 +20,6 @@ Oct 28 12:00:02 web02 sshd[2203]: Failed password for root from 198.51.100.50 po
 Oct 28 12:00:04 web03 sshd[2205]: Failed password for root from 198.51.100.50 port 40003 ssh2
 Oct 28 12:00:06 web04 sshd[2207]: Failed password for root from 198.51.100.50 port 40004 ssh2
 Oct 28 12:00:08 web05 sshd[2209]: Failed password for root from 198.51.100.50 port 40005 ssh2
+# 3 failures total (1 line + a "message repeated 2 times" summary): under the threshold.
+Oct 28 13:00:00 web01 sshd[2301]: Failed password for deploy from 10.0.0.22 port 41100 ssh2
+Oct 28 13:00:05 web01 sshd[2301]: message repeated 2 times: [ Failed password for deploy from 10.0.0.22 port 41100 ssh2]
