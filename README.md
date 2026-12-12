@@ -1,5 +1,7 @@
 # detection-engineering-lab
 
+[![CI](https://github.com/itsnmills/detection-engineering-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/itsnmills/detection-engineering-lab/actions/workflows/ci.yml)
+
 Five Sigma detection rules for Linux `auth.log`, each mapped to a MITRE ATT&CK technique and tested with malicious, benign and known-miss samples.
 A scripted attack simulation checked against a ground-truth file shows the rules firing end to end, and a pySigma pipeline converts them to Splunk SPL, which I then ran on a real (throwaway) Splunk instance.
 I built it to practise the full detection-engineering loop. The test suite runs offline with Python 3 and PyYAML, no root. The rules were also checked against logs captured from real OpenSSH, sudo and shadow-utils in throwaway Docker containers, which found real bugs in my first version (see [Validation against real logs](#validation-against-real-logs)).
@@ -376,8 +378,7 @@ rather than skipping, runs the whole suite including the conversion checks, then
 any diff. The suite includes a check that `sigma check` rejects an unknown ATT&CK technique ID and tactic: by default it
 reports those as *issues* and still exits 0, so the test runs it with `-i`.
 
-Status: the workflow file is validated (YAML, pinned actions, no secrets) and its steps were run locally, including on
-Python 3.10, but **it has not yet run on GitHub**, so there is no passing badge to show.
+Status: the first run on GitHub (2026-12-12) passed all three jobs.
 
 ## Splunk conversion
 
