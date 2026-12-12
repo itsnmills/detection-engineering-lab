@@ -1,12 +1,13 @@
 """Unit tests for the matcher itself, so a passing rule test means something."""
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from detlab.parser import parse_line, parse_lines  # noqa: E402
+from detlab.parser import MAX_EXPANDED_EVENTS, MAX_LINE_CHARS, MAX_REPEAT, parse_line, parse_lines  # noqa: E402
 from detlab.sigma import RuleError, evaluate, load_rules, load_rule_file  # noqa: E402
 
 
@@ -113,6 +114,68 @@ class ParserTests(unittest.TestCase):
         not_allowed = parse_line("Oct  8 10:00:00 h sudo:   b : user NOT in sudoers ; TTY=pts/0 ; PWD=/ ; "
                                  "USER=root ; COMMAND=/usr/bin/bash", 2026)
         self.assertEqual([e.get("sudo_outcome") for e in (ran, bad_pw, not_allowed)], ["executed", "denied", "denied"])
+
+    def test_iso8601_offset_and_fraction_forms(self):
+        base = " h sshd[1]: Failed password for root from 1.1.1.1 port 1 ssh2"
+        want = parse_line("2026-10-30T02:26:21Z" + base).time
+        for ts in ("2026-10-30T02:26:21+0000", "2026-10-30T02:26:21", "2026-10-30T03:26:21+01:00",
+                   "2026-10-30T02:26:21.000Z", "2026-10-30T02:26:21.000000000Z"):
+            self.assertEqual(parse_line(ts + base).time, want, ts)
+        self.assertEqual(parse_line("2026-10-30T02:26:21.123456789Z" + base).time.microsecond, 123456)
+
+    def test_repeat_count_is_clamped_and_one_hostile_line_cannot_abort_or_exhaust(self):
+        inner = "[ Failed password for root from 1.2.3.4 port 22 ssh2]"
+        def n_events(n):
+            events, skipped = parse_lines([f"Oct 30 02:26:21 h sshd[1]: message repeated {n} times: {inner}"], 2026)
+            self.assertEqual(skipped, 0)
+            return len(events)
+        self.assertEqual(n_events(0), 1)
+        self.assertEqual(n_events(5), 5)
+        self.assertEqual(n_events(999999999), MAX_REPEAT)
+        # 11+ digits does not match the summary pattern at all; it must not raise or expand
+        self.assertEqual(n_events("9" * 11), 1)
+        good = "Oct 30 02:26:21 h sshd[1]: Failed password for root from 1.2.3.4 port 22 ssh2"
+        huge = f"Oct 30 02:26:21 h sshd[1]: message repeated {'1' * 5000} times: {inner}"
+        events, _ = parse_lines([good, huge, good], 2026)
+        self.assertEqual(len(events), 3)    # the 5000-digit count used to raise and drop the whole input
+
+    def test_many_summaries_cannot_multiply_memory_across_a_file(self):
+        # 100 small lines used to expand to 1,000,000 events (~560 MB). The per-file budget stops that, and
+        # the summaries that do not fit are counted as skipped (loud), not truncated silently.
+        line = ("Oct 30 02:26:21 h sshd[1]: message repeated 10000 times: "
+                "[ Failed password for root from 1.2.3.4 port 22 ssh2]")
+        events, skipped = parse_lines([line] * 100, 2026)
+        self.assertLessEqual(len(events), MAX_EXPANDED_EVENTS + 100)
+        self.assertGreater(skipped, 0)
+        self.assertEqual(len(events) // MAX_REPEAT + skipped, 100)
+
+    def test_repeat_count_field_reports_the_expanded_count(self):
+        events, _ = parse_lines(["Oct 30 02:26:21 h sshd[1]: message repeated 999999999 times: [ x]"], 2026)
+        self.assertEqual((len(events), events[0].get("repeat_count")), (MAX_REPEAT, str(MAX_REPEAT)))
+
+    def test_leap_second_lines_are_kept(self):
+        a = parse_line("2026-12-31T23:59:60Z h sshd[1]: x")
+        b = parse_line("Dec 31 23:59:60 h sshd[1]: x", 2026)
+        self.assertEqual((a.time.second, b.time.second), (59, 59))
+
+    def test_a_long_working_directory_cannot_hide_the_sudo_target_user(self):
+        line = ("Oct 30 02:26:21 h sudo: alice : HOST=h ; TTY=pts/0 ; PWD=/" + "a" * 4060 +
+                " ; USER=root ; COMMAND=/bin/bash")
+        e = parse_line(line, 2026)
+        self.assertEqual((e.get("sudo_target_user"), e.get("sudo_outcome")), ("root", "executed"))
+
+    def test_oversize_lines_are_skipped_not_parsed(self):
+        long_line = "Oct 30 02:26:21 h sudo: alice : " + "A=" * (MAX_LINE_CHARS // 2) + "COMMAND=/bin/bash"
+        events, skipped = parse_lines([long_line], 2026)
+        self.assertEqual((len(events), skipped), (0, 1))
+
+    def test_sudo_key_value_scan_is_not_quadratic(self):
+        # ~60 KB, under the line cap: the KEY=value scan used to take ~10 s here
+        line = "Oct 30 02:26:21 h sudo: alice : " + "A=" * 30000 + "COMMAND=/bin/bash"
+        start = time.monotonic()
+        events, _ = parse_lines([line], 2026)
+        self.assertLess(time.monotonic() - start, 2.0)
+        self.assertEqual(events[0].get("sudo_command"), "/bin/bash")
 
     def test_garbage_and_comments(self):
         events, skipped = parse_lines(["# note", "", "not a syslog line", "Oct 28 10:00:00 h cron[1]: ok"], 2026)
@@ -267,6 +330,11 @@ class RealRuleTests(unittest.TestCase):
         for reason in ("2 incorrect password attempts", "user NOT in sudoers"):
             line = f"Oct 28 10:00:00 h sudo:   a : {reason} ; TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/usr/bin/bash"
             self.assertEqual(self.alerts(line), [], reason)
+
+    def test_sudo_shell_with_a_very_long_working_directory_still_alerts(self):
+        line = ("Oct 30 02:26:21 h sudo:   alice : TTY=pts/0 ; PWD=/" + "a" * 6000 +
+                " ; USER=root ; COMMAND=/bin/bash")
+        self.assertEqual(len(self.alerts(line)), 1)
 
     def test_publickey_root_login_does_not_alert(self):
         self.assertEqual(self.alerts("Oct 28 10:00:00 h sshd[1]: Accepted publickey for root from 1.2.3.4 port 1 ssh2"), [])

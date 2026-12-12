@@ -10,10 +10,14 @@
   5. Real captures: logs produced by real sshd/sudo/shadow-utils in Docker (captures/raw/, both the
      default ISO-8601 and the traditional timestamp format) must parse completely, with no extraction
      gaps, and raise exactly the hand-reviewed alerts in captures/expected_alerts.json
-  6. Splunk conversion (optional): `sigma check` passes and `sigma convert` through
-     pipelines/ reproduces the committed conversion/splunk/*.spl. Skipped, and
-     reported as skipped, when sigma-cli is not installed.
+  6. Splunk conversion (optional): `sigma check` passes, `sigma check` rejects
+     unknown ATT&CK technique and tactic tags (it does this with its default
+     ATT&CK validator), and `sigma convert` through pipelines/ reproduces the
+     committed conversion/splunk/*.spl. Skipped, and reported as skipped, when
+     sigma-cli is not installed.
 """
+import contextlib
+import io
 import json
 import os
 import re
@@ -28,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "simulation"))
 
-from detlab.detect import run  # noqa: E402
+from detlab.detect import main as detect_main, run  # noqa: E402
 from detlab.sigma import RuleError, load_rule_file, load_rules, silenced_rules  # noqa: E402
 import generate_logs  # noqa: E402
 
@@ -214,6 +218,23 @@ def capture_tests():
         check(got == want["alerts"], f"{name}: alerts match the reviewed expectations",
               f"got {got}\nwant {want['alerts']}")
 
+    # The CLI contract for --year: ISO-8601 logs need none; RFC 3164 logs without one must be an error.
+    raw = ROOT / "captures" / "raw"
+    def cli(*args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = detect_main(["--rules", str(RULES), *args])
+        return rc, out.getvalue(), err.getvalue()
+    rc, out, _ = cli("--logs", str(raw / "default" / "sudo.log"))
+    check(rc == 0 and "Sudo Used To Spawn A Root Shell" in out,
+          "CLI: an ISO-8601 capture runs with no --year and raises its alerts", f"rc={rc}\n{out[-300:]}")
+    rc, _, err = cli("--logs", str(raw / "traditional" / "sudo.log"))
+    check(rc == 2 and "--year" in err,
+          "CLI: an RFC 3164 capture without --year is an error (exit 2), not a silent misparse", f"rc={rc}\n{err[-300:]}")
+    rc, out, _ = cli("--logs", str(raw / "traditional" / "sudo.log"), "--year", "2026")
+    check(rc == 0 and "Sudo Used To Spawn A Root Shell" in out,
+          "CLI: the same RFC 3164 capture with --year 2026 raises its alerts", f"rc={rc}\n{out[-300:]}")
+
 
 # 6 ---------------------------------------------------------------------
 def find_sigma():
@@ -221,6 +242,35 @@ def find_sigma():
         if cand and Path(cand).exists() or (cand and shutil.which(cand)):
             return cand
     return None
+
+
+def sigma_rejects_tag(sigma, old, new):
+    """Copy the rules, swap one ATT&CK tag, and confirm `sigma check` flags it.
+
+    `sigma check` runs pySigma's ATT&CK validator by default, but an unknown tag
+    is a validation *issue*, not a parse error: the default policy passes on
+    issues and still exits 0. `-i` (--fail-on-issues) turns that into a nonzero
+    exit. We require both the nonzero exit and the issue in the output, and the
+    specific tag, so a silent pass-on-issues regression cannot make this vacuous.
+
+    Returns (ok, detail) so the caller stays in charge of the check label.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "rules"
+        shutil.copytree(RULES, copy)
+        rule = copy / "lnx_auth_local_user_created.yml"
+        text = rule.read_text()
+        if old not in text:
+            return False, f"'{old}' not found in {rule.name}; the rule changed, update this test"
+        rule.write_text(text.replace(old, new, 1))
+        res = subprocess.run([sigma, "check", "-i", str(copy)], capture_output=True, text=True)
+        out = res.stdout + res.stderr
+        bare = new.split()[-1]
+        ok = (res.returncode != 0
+              and "0 issues" not in res.stdout
+              and "InvalidATTACKTagIssue" in out
+              and bare in out)
+        return ok, f"exit {res.returncode}\n" + out[-600:]
 
 
 def conversion_tests():
@@ -233,6 +283,10 @@ def conversion_tests():
     chk = subprocess.run([sigma, "check", str(RULES)], capture_output=True, text=True)
     check(chk.returncode == 0 and "Found 0 errors, 0 condition errors and 0 issues" in chk.stdout,
           "sigma check reports 0 errors, 0 condition errors, 0 issues", chk.stdout[-600:] + chk.stderr[-600:])
+    ok, detail = sigma_rejects_tag(sigma, "    - attack.t1136.001", "    - attack.t9999.999")
+    check(ok, "sigma check rejects an unknown ATT&CK technique tag (T9999.999)", detail)
+    ok, detail = sigma_rejects_tag(sigma, "    - attack.persistence", "    - attack.not-a-tactic")
+    check(ok, "sigma check rejects a bogus ATT&CK tactic tag (attack.not-a-tactic)", detail)
     committed = ROOT / "conversion" / "splunk"
     with tempfile.TemporaryDirectory() as tmp:
         conv = subprocess.run([sigma, "convert", "-t", "splunk", "-p", str(ROOT / "pipelines" / "lab_linux_auth_splunk.yml"),

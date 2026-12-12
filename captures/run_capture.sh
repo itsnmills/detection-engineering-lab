@@ -34,6 +34,14 @@ log() { printf '\n=== %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------------------
+# 0. One run at a time. The container, network and image names are fixed, so two overlapping
+#    runs would clean up each other's objects.
+# ---------------------------------------------------------------------------
+command -v flock >/dev/null || die "flock (util-linux) is required to prevent two runs from overlapping"
+exec 9>"$HERE/.run_capture.lock"
+flock -n 9 || die "another run_capture.sh is already running (lock: $HERE/.run_capture.lock)"
+
+# ---------------------------------------------------------------------------
 # 1. Refuse to run over leftover state from an earlier (crashed) run.
 # ---------------------------------------------------------------------------
 leftover=$(
@@ -42,6 +50,8 @@ leftover=$(
         docker network ls --format '{{.Name}}'
         docker images --format '{{.Repository}}:{{.Tag}}'
         docker volume ls --format '{{.Name}}'
+        # untagged build layers left by an earlier crashed run carry this label (see the Dockerfiles)
+        docker images -a -q --filter 'label=detlab.run=1' | sed 's/^/detlab-image-layer:/'
     } | grep -E '^detlab-' || true
 )
 if [ -n "$leftover" ]; then
@@ -67,14 +77,15 @@ snapshot() { # $1 = directory
     local d=$1
     mkdir -p "$d"
     { date -Is; df -h /; } > "$d/df.txt"
-    docker ps -a       > "$d/ps.txt"
-    docker images      > "$d/images.txt"
-    docker network ls  > "$d/networks.txt"
-    docker volume ls   > "$d/volumes.txt"
+    # Identity fields only. The default `docker ps` / `docker images` output has relative columns
+    # ("Up 5 minutes", "2 days ago") that change by themselves while the script runs.
+    docker ps -a --format '{{.ID}} {{.Image}} {{.Names}}'               | sort > "$d/ps.txt"
+    docker images -a --format '{{.ID}} {{.Repository}}:{{.Tag}}'        | sort > "$d/images.txt"
+    docker network ls --format '{{.ID}} {{.Name}}'                      | sort > "$d/networks.txt"
+    docker volume ls --format '{{.Name}}'                               | sort > "$d/volumes.txt"
 }
 
 snapshot "$HERE/baseline/before"
-docker images -a -q | sort -u > "$HERE/baseline/before-image-ids.txt"
 
 # ---------------------------------------------------------------------------
 # 3. Cleanup: remove only objects this run created.
@@ -89,18 +100,13 @@ cleanup() {
     docker network rm "$NET" >/dev/null 2>&1
     docker rmi -f "$IMG_VICTIM" "$IMG_ATTACKER" >/dev/null 2>&1
 
-    # Legacy-builder step layers stay behind as dangling images; remove every image
-    # ID that did not exist before this run (that includes the pulled base image).
-    local pass id remaining
-    for pass in 1 2 3; do
-        remaining=0
-        for id in $(docker images -a -q | sort -u); do
-            if ! grep -qx "$id" "$HERE/baseline/before-image-ids.txt"; then
-                docker rmi -f "$id" >/dev/null 2>&1 || remaining=1
-            fi
-        done
-        [ "$remaining" -eq 0 ] && break
-    done
+    # Untagged build layers from the legacy builder: every layer of ours carries LABEL detlab.run=1
+    # (set right after FROM in both Dockerfiles), so prune only dangling images with that label.
+    # Never sweep "every image id that is new since the start": that would also delete unrelated
+    # images that appear on the host while this script runs.
+    docker image prune -f --filter "label=detlab.run=1" >/dev/null 2>&1
+    # The pulled base image, only if this run pulled it. No -f: it stays if anything else uses it.
+    if [ "$BASE_EXISTED" = no ]; then docker rmi "$BASE" >/dev/null 2>&1; fi
 
     snapshot "$HERE/baseline/after"
     log "leftover detlab- objects after cleanup"
@@ -108,18 +114,28 @@ cleanup() {
         docker ps -a --format '{{.Names}}' | grep -E '^detlab-' || true
         docker network ls --format '{{.Name}}' | grep -E '^detlab-' || true
         docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^detlab-' || true
+        docker images -a -q --filter 'label=detlab.run=1' | sed 's/^/detlab-image-layer:/'
     }
 }
-on_exit() { local rc=$?; cleanup; exit "$rc"; }
-trap on_exit EXIT INT TERM
+# The EXIT trap keeps the script's own exit status. INT/TERM exit explicitly so an interrupted run
+# never reports success.
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
 # ---------------------------------------------------------------------------
 # 4. Build. BuildKit cannot resolve DNS on this host (its RUN steps get the
 #    systemd-resolved stub 127.0.0.53 and every apt fetch fails), so the legacy
 #    builder is used: it runs build containers with the daemon's real resolvers.
 # ---------------------------------------------------------------------------
-log "pull $BASE"
-docker pull "$BASE"
+if [ "$BASE_EXISTED" = no ]; then
+    log "pull $BASE"
+    docker pull "$BASE"
+else
+    # Not pulling: a pull could re-point a stale local tag and make the before/after check fail
+    # for an image this script did not create. The image digest is recorded in PROVENANCE.md.
+    log "using the local $BASE (not pulling)"
+fi
 
 log "build $IMG_VICTIM"
 DOCKER_BUILDKIT=0 docker build -t "$IMG_VICTIM" -f "$CTX/victim/Dockerfile" "$CTX"
@@ -237,18 +253,33 @@ done
 # 5. Clean up first, then the docker object lists must equal the baseline.
 # ---------------------------------------------------------------------------
 cleanup
+set -e   # cleanup() disables errexit; turn it back on for the rest of the success path
 
 log "verifying docker objects match the baseline"
 rc=0
 for f in ps images networks volumes; do
-    if ! diff -u "$HERE/baseline/before/$f.txt" "$HERE/baseline/after/$f.txt"; then
-        printf 'MISMATCH in docker %s before/after\n' "$f" >&2
+    d=$(diff "$HERE/baseline/before/$f.txt" "$HERE/baseline/after/$f.txt" || true)
+    gone=$(printf '%s\n' "$d" | grep '^<' || true)
+    added=$(printf '%s\n' "$d" | grep '^>' || true)
+    if [ -n "$gone" ]; then
+        printf 'FAIL: docker %s: objects that existed before the run are gone:\n%s\n' "$f" "$gone" >&2
         rc=1
     fi
+    if printf '%s' "$added" | grep -q 'detlab'; then
+        printf 'FAIL: docker %s: detlab objects remain:\n%s\n' "$f" "$added" >&2
+        rc=1
+    elif [ -n "$added" ]; then
+        printf 'WARNING: docker %s gained objects that are not ours (created by something else while this ran; left alone):\n%s\n' "$f" "$added" >&2
+    fi
 done
+layers=$(docker images -a -q --filter 'label=detlab.run=1')
+if [ -n "$layers" ]; then
+    printf 'FAIL: detlab build layers remain (they contain the throwaway key):\n%s\n' "$layers" >&2
+    rc=1
+fi
 [ "$rc" -eq 0 ] || exit 1
 
 log "done (year=$YEAR)"
 printf 'raw logs: %s/raw/{default,traditional}/\n' "$HERE"
 printf 'disk before/after:\n'
-grep -h '^/dev/sda1' "$HERE/baseline/before/df.txt" "$HERE/baseline/after/df.txt"
+tail -q -n 1 "$HERE/baseline/before/df.txt" "$HERE/baseline/after/df.txt"

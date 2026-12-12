@@ -1,0 +1,14 @@
+# Probe: optional sudo fields and adduser group wording (detlab-probe, stock Ubuntu 24.04)
+# 1) /etc/sudoers already has 'Defaults use_pty' -> TTY= appears, TSID= does NOT.
+# 2) /etc/sudoers.d/91-loginput = 'Defaults log_input' -> TSID= appears, TTY= absent (stdin not a tty).
+# 3) 'adduser bob sudo' delegates to usermod -aG (rule wording).
+
+## log_input sudo line
+2026-10-30T02:37:14.165165+00:00 detlab-probe sudo:    alice : PWD=/ ; USER=root ; TSID=000001 ; COMMAND=/usr/bin/ls /root
+
+## adduser bob sudo
+2026-10-30T02:37:18.643354+00:00 detlab-probe usermod[36]: add 'bob' to group 'sudo'
+2026-10-30T02:37:18.643387+00:00 detlab-probe usermod[36]: add 'bob' to shadow group 'sudo'
+
+## adduser default-group wording (from accounts capture)
+2026-10-30T02:30:25.166556+00:00 detlab-victim gpasswd[434]: members of group users set by root to u3

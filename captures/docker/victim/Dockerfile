@@ -1,6 +1,8 @@
 # detlab victim: Ubuntu 24.04 with real OpenSSH, sudo, shadow-utils and rsyslog.
 # Built on the default bridge (needs apt); scenarios run on the --internal detlab-net.
 FROM ubuntu:24.04
+# Marks every layer built from here on, so run_capture.sh can clean up exactly its own build layers.
+LABEL detlab.run="1"
 
 ENV DEBIAN_FRONTEND=noninteractive
 

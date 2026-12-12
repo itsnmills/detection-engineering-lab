@@ -200,7 +200,7 @@ Confirmed working as assumed:
   `/etc/sudoers:15` already sets `Defaults use_pty`, and every captured line has
   `TTY=` but no `TSID=`. The probe shows `TSID=000001` appears only with
   `Defaults log_input` (and then `TTY=` is absent because stdin was not a tty);
-  see `analysis/probe-optional-fields.txt`. The project's sample line with
+  see `captures/probe-optional-fields.txt`. The project's sample line with
   `TSID=00000A` is therefore not something stock 24.04 produces.
 
 **Class: RULE** (false positive; no auth-outcome check) and **FORMAT-ASSUMPTION**
@@ -376,4 +376,4 @@ brute-force correlation firing on the 5th failure inside the 2-minute window.
 * Root login with a public key (the rule says it is out of scope) was not
   captured; only alice's publickey login was.
 * `TSID=` was demonstrated with a separate probe container
-  (`analysis/probe-optional-fields.txt`), not in the four raw scenario files.
+  (`captures/probe-optional-fields.txt`), not in the four raw scenario files.

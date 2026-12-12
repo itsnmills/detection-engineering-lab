@@ -75,7 +75,7 @@ baked into the attacker image (generated on the host into
 drop-in `/etc/sudoers.d/90-detlab-loghost` with `Defaults log_host,use_pty` was
 added and two commands repeated (the `HOST=` lines). A separate probe container
 (not part of the raw captures) used `Defaults log_input` to show the `TSID=`
-field; its output is quoted verbatim in `analysis/probe-optional-fields.txt`.
+field; its output is quoted verbatim in `captures/probe-optional-fields.txt`.
 
 **rsyslog** – stock `/etc/rsyslog.conf`, which on Ubuntu 24.04 means:
 
@@ -106,8 +106,9 @@ The script refuses to run if any `detlab-*` Docker object already exists,
 builds the two images, creates `detlab-net` with `docker network create
 --internal`, runs each scenario (truncating `/var/log/auth.log` first), copies
 the log out, and removes every container, network and image it created. It also
-verifies that `docker ps -a`, `docker images`, `docker network ls` and
-`docker volume ls` are identical before and after.
+verifies afterwards that no object that existed before the run is gone and that no `detlab`
+container, image, build layer, network or volume remains. Unrelated objects that appear during the
+run are reported as warnings and left alone.
 
 Scenario drivers (baked into the images, sources in `docker/`):
 
@@ -149,15 +150,9 @@ no route out; the attacker can reach only the victim.
 
 `run_capture.sh` snapshots the four Docker object lists and `df` output into
 `baseline/before/` and `baseline/after/` (local only, gitignored: they list the host's unrelated
-containers). They were identical:
-
-```
-ps OK / images OK / networks OK / volumes OK
-```
-
-7 containers, 8 images, 7 networks and 10 volumes before and after — the same
-ones that belong to unrelated work on the host, which the harness never touches. No
-`detlab-` object remained:
+containers). The check passed: nothing that existed before the run was gone, and no
+`detlab-` object remained. The counts, 7 containers, 8 images, 7 networks and 10 volumes before
+and after, belong to unrelated work on the host, which the harness never touches:
 
 ```
 $ docker ps -a --format '{{.Names}}' | grep detlab      # (no output)

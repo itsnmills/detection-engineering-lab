@@ -1,6 +1,8 @@
 # detlab attacker: hydra + ssh client + sshpass, and the lab wordlist.
 # Runs only on the --internal detlab-net; no ports published.
 FROM ubuntu:24.04
+# Marks every layer built from here on, so run_capture.sh can clean up exactly its own build layers.
+LABEL detlab.run="1"
 
 ENV DEBIAN_FRONTEND=noninteractive
 

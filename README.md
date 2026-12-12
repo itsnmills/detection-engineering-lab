@@ -14,7 +14,7 @@ I built it to practise the full detection-engineering loop. The test suite runs 
 
 - **5 alerting Sigma rules** (plus 1 building-block rule that only feeds the brute-force correlation), one rule per file in `rules/`
 - **5 ATT&CK techniques:** T1110.001, T1078.003, T1548.003, T1136.001, T1098.007
-- **31 unit tests** for the parser and the Sigma matcher
+- **40 unit tests** for the parser and the Sigma matcher
 - **14 test sample files:** 5 `malicious.log`, 5 `benign.log` and 4 `known_misses.log` (documented blind spots)
 - **Simulation:** 6 alerts on an 88-line synthetic `web01` log. 5 of 5 attack steps detected, 1 false positive (an admin's `sudo -i`, predicted in the rule's false-positive notes), 0 unparseable lines, 0 extraction gaps
 - **Real-log validation:** 8 captures (584 lines) from real OpenSSH 9.6p1 / sudo 1.9.15p5 on Ubuntu 24.04, in two timestamp formats; they exposed 4 real bugs, all fixed and now regression-tested
@@ -29,7 +29,7 @@ described under [Tests](#tests).
 ```
 
 == 1. Engine unit tests
-  PASS  31 engine tests
+  PASS  40 engine tests
 
 == 2. Rule metadata lint
   PASS  5 alerting rules in 6 files (need 3 to 5; building-block rules do not count)
@@ -90,9 +90,14 @@ described under [Tests](#tests).
   PASS  traditional/ssh_logins.log: alerts match the reviewed expectations
   PASS  traditional/sudo.log: 132 events parsed, 0 unparseable, 0 extraction gaps
   PASS  traditional/sudo.log: alerts match the reviewed expectations
+  PASS  CLI: an ISO-8601 capture runs with no --year and raises its alerts
+  PASS  CLI: an RFC 3164 capture without --year is an error (exit 2), not a silent misparse
+  PASS  CLI: the same RFC 3164 capture with --year 2026 raises its alerts
 
 == 6. Splunk conversion (optional)
   PASS  sigma check reports 0 errors, 0 condition errors, 0 issues
+  PASS  sigma check rejects an unknown ATT&CK technique tag (T9999.999)
+  PASS  sigma check rejects a bogus ATT&CK tactic tag (attack.not-a-tactic)
   PASS  sigma convert succeeds for every rule (including the correlation rule)
   PASS  one query per alerting rule, none for building blocks (5 generated)
   PASS  conversion/splunk/lnx_auth_local_user_created.spl equals a fresh conversion
@@ -131,6 +136,7 @@ One scripted intrusion from `203.0.113.50` (a documentation-range address) hidde
 | `tests/samples/<rule>/` | `malicious.log`, `benign.log` and (where the README lists blind spots) `known_misses.log` |
 | `simulation/generate_logs.py` | Deterministic generator for the attack log and its ground truth |
 | `simulation/output/` | Saved simulation: `auth.log`, `ground_truth.json`, `alerts.json`, `alerts.txt` |
+| `.github/workflows/ci.yml` | CI: the test suite on Python 3.10 and 3.12, plus a job with `sigma-cli` that runs the conversion checks and fails if `conversion/` drifts |
 | `pipelines/` | pySigma processing pipeline mapping the lab's field names to a Splunk schema |
 | `conversion/splunk/` | The SPL that `sigma convert` generates from the rules |
 
@@ -165,7 +171,7 @@ IDs and names were checked against attack.mitre.org on 2026-10-29.
 
 Sigma rules normally rely on a backend's field mapping. Here, `detlab/parser.py` plays that role and
 exposes: `host`, `program`, `message`, `user`, `src_ip`, `auth_outcome`, `auth_method`, `sudo_target_user`,
-`sudo_target_group`, `sudo_command`, `new_user_shell`, `group_kind`, `group_name`. For a real SIEM, see the
+`sudo_target_group`, `sudo_command`, `sudo_outcome`, `new_user_shell`, `group_kind`, `group_name`, `repeat_count`. For a real SIEM, see the
 [pipeline](#splunk-conversion).
 
 ### 1. SSH password brute force (T1110.001)
@@ -204,7 +210,8 @@ run even when it refuses (`2 incorrect password attempts`, `user NOT in sudoers`
 **Known false positives (this one is noisy):** admins running `sudo -i` / `sudo su -` for routine work (the
 simulation includes one, below); `sudo sh -c '...'` in scripts and installers.
 **Blind spots (asserted in `known_misses.log`):** `sudo -u <service-account> /bin/bash`, interpreters that spawn a
-shell (`python -c 'import pty...'`), editor shell escapes, and refused attempts (a non-sudoer trying `sudo bash` is arguably worth its own rule). Use it as a triage signal alongside a suspicious login,
+shell (`python -c 'import pty...'`), editor shell escapes. Refused attempts are deliberately not alerts and are asserted
+in `benign.log` (a non-sudoer trying `sudo bash` is arguably worth its own rule). Use it as a triage signal alongside a suspicious login,
 not as a standalone page.
 
 ### 4. Local user created with a login shell (T1136.001)
@@ -235,8 +242,9 @@ $ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (the convers
 
 `run_tests.py` runs six groups of checks and exits non-zero on any failure:
 
-1. **Engine and parser unit tests** (31): modifiers, case sensitivity, `null`, `and/or/not`, `1 of x*`, unsupported syntax
-   failing loudly, both timestamp envelopes, `message repeated` expansion, the PAM failure line, `sudo_outcome`,
+1. **Engine and parser unit tests** (40): modifiers, case sensitivity, `null`, `and/or/not`, `1 of x*`, unsupported syntax
+   failing loudly, both timestamp envelopes and their offset forms, `message repeated` expansion and its bounds, oversize
+   and hostile lines, the PAM failure line, `sudo_outcome`,
    sudo/gpasswd/usermod wording variants, correlation threshold, window boundary, per-group counting,
    re-alerting, per-host grouping, and that a 5-failure burst straddling a minute boundary still alerts (sliding window).
 2. **Rule lint**: one rule per file; every rule has id (UUID), status, description, author, date, level, tags, a real
@@ -249,7 +257,9 @@ $ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (the convers
 4. **Simulation**: regenerated output must equal the committed files, and alerts must equal the ground truth.
 5. **Real captures**: every file in `captures/raw/` (both timestamp formats) must parse with zero unparseable lines and
    zero extraction gaps, and raise exactly the alerts in `captures/expected_alerts.json`. I reviewed each expected
-   alert against its log line by hand before freezing it.
+   alert against its log line by hand before freezing it. The same section checks the CLI's `--year` contract: ISO-8601
+   logs need none, and an RFC 3164 log without one exits 2 instead of silently misdating. If you regenerate the
+   captures, review every new alert and update `expected_alerts.json`; the test is meant to fail until you do.
 6. **Splunk conversion** (needs sigma-cli): `sigma check` reports no errors and `sigma convert` reproduces the committed
    SPL. If sigma-cli is not installed this section prints `SKIP` and the final line says what was skipped.
 
@@ -266,8 +276,8 @@ nologin filter removed, `user: root` removed, sudo regex reverted, shadow-group 
 correlation group-by, `keyboard-interactive/pam` removed, `docker` added to the admin groups, gpasswd parsing removed, the
 sudo parser reverted to a fixed field order, the base rule merged back into the correlation file, a changed field
 mapping in the pipeline, `sudo_outcome` filter removed, `message repeated` expansion disabled, PAM failure extraction
-removed, and the whole parser reverted to the first version (17 checks fail, including every default-format capture
-parsing 0 events). Each was caught by at least one check. This was a one-off exercise, not an automated test.
+removed, the sudo scan cap and the repeat clamp removed, and the whole parser reverted to the first version (19 checks fail,
+including all 8 default-format capture checks, because it parses 0 events there). Each was caught by at least one check. This was a one-off exercise, not an automated test.
 
 ## Validation against real logs
 
@@ -339,6 +349,18 @@ after the first guess, on the 5th failure. Precision 5/6, recall 5/5 on this one
 
 To regenerate: `make simulate && make test`.
 
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`, with read-only permissions and the two
+GitHub-owned actions pinned to commit SHAs. Job `test` runs `python tests/run_tests.py` on Python 3.10 and 3.12 (the
+conversion section skips there). Job `sigma` installs the pinned `requirements-dev.txt`, fails if `sigma` is missing
+rather than skipping, runs the whole suite including the conversion checks, then regenerates `conversion/` and fails on
+any diff. The suite includes a check that `sigma check` rejects an unknown ATT&CK technique ID and tactic: by default it
+reports those as *issues* and still exits 0, so the test runs it with `-i`.
+
+Status: the workflow file is validated (YAML, pinned actions, no secrets) and its steps were run locally, including on
+Python 3.10, but **it has not yet run on GitHub**, so there is no passing badge to show.
+
 ## Splunk conversion
 
 `pipelines/lab_linux_auth_splunk.yml` is a pySigma processing pipeline. It renames lab fields that have a CIM-style
@@ -360,8 +382,8 @@ Things to know before trusting these queries:
 
 - **Not run on Splunk.** I had no Splunk instance. The queries are the converter's output, read by me for shape; their
   syntax and behavior on real data are unverified.
-- **Assumed schema.** Only the three renamed fields have CIM-style analogs. `auth_method`, `sudo_command`, `group_name`,
-  `new_user_shell` and the rest keep the lab's names and would need search-time field extractions equivalent to the
+- **Assumed schema.** Only the three renamed fields have CIM-style analogs. `auth_method`, `sudo_command`, `sudo_outcome`,
+  `group_name`, `new_user_shell` and the rest keep the lab's names and would need search-time field extractions equivalent to the
   regexes in `detlab/parser.py`. I did not write those extractions, and I did not check the names against Splunk's
   Linux add-on.
 - **The correlation window is not the same.** The backend's own description of its `stats` method is "static time
@@ -393,7 +415,12 @@ in the window at the moment of the alert.
   `message repeated` summaries are timestamped at the summary line, not at the original attempts.
 - The Splunk conversion is unexecuted and uses an assumed schema (above). No other backend was tried.
 - RFC 3164 lines have no year or timezone: the year comes from the command line and the time is used as written. ISO-8601
-  timestamps are normalized to UTC. journald (binary) logs are not read.
+  timestamps (`Z`, `+00:00` or `+0000`) are normalized to UTC, and one with no offset is read as UTC. journald (binary)
+  logs are not read.
+- Log lines are untrusted input, so the parser bounds them: a `message repeated N times` summary expands to at most 10,000
+  events, all summaries in one parse together add at most 100,000 extra events, and lines over 64 KB are skipped (and
+  counted as unparseable). These limits came out of an AI-assisted review pass; they are tested, but I have not fuzzed
+  the parser beyond that.
 - No log-tampering, SSH-key persistence, or cron persistence detections yet.
 
 ## License

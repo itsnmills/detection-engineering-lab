@@ -3,14 +3,18 @@
 Two envelopes are accepted, both seen in real captures (see captures/FINDINGS.md):
   * RFC 3164, "Oct 30 02:26:21 host prog[pid]: msg": no year, so callers pass one.
   * RFC 3339 / ISO-8601, "2026-10-30T02:26:21.389998+00:00 host prog[pid]: msg": the default
-    in Ubuntu 24.04's rsyslog. Normalized to naive UTC.
-rsyslog's "message repeated N times: [ ... ]" summary lines are expanded into N events.
+    in Ubuntu 24.04's rsyslog. Offsets may be "Z", "+00:00" or "+0000"; a missing offset is read
+    as UTC. Normalized to naive UTC.
+rsyslog's "message repeated N times: [ ... ]" summary lines are expanded into N events. Log
+lines are untrusted input, so every amplification is bounded: one summary expands to at most
+MAX_REPEAT events, all summaries in one parse_lines call together to at most MAX_EXPANDED_EVENTS
+extra events (a summary that would exceed the budget is counted as skipped, not truncated
+silently), and lines over MAX_LINE_CHARS are not parsed.
 
 Besides the envelope (time, host, program, pid, message) the parser extracts a small set of
 normalized fields per program. Rules match against those names, which play the role a Sigma
 processing pipeline plays for a real SIEM backend.
 """
-import copy
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -20,10 +24,16 @@ _ENVELOPE = re.compile(
     r"^(?P<mon>[A-Z][a-z]{2})\s+(?P<day>\d{1,2}) (?P<hms>\d{2}:\d{2}:\d{2}) " + _TAIL
 )
 _ENVELOPE_ISO = re.compile(
-    r"^(?P<iso>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})) " + _TAIL
+    r"^(?P<date>\d{4}-\d{2}-\d{2})T(?P<hms>\d{2}:\d{2}:\d{2})(?:\.(?P<frac>\d+))?"
+    r"(?P<tz>Z|[+-]\d{2}:?\d{2})? " + _TAIL
 )
 # rsyslog $RepeatedMsgReduction (on by default in Ubuntu) collapses identical consecutive lines
-_REPEATED = re.compile(r"^message repeated (?P<n>\d+) times: \[ ?(?P<inner>.*?)\]$")
+_REPEATED = re.compile(r"^message repeated (?P<n>\d{1,9}) times: \[ ?(?P<inner>.*?)\]$")
+
+# Log content is attacker-influenced, so every amplification and scan is bounded.
+MAX_REPEAT = 10_000             # one summary stands for at most this many events (real counts are tiny)
+MAX_EXPANDED_EVENTS = 100_000   # extra events all summaries in one parse_lines call may add together
+MAX_LINE_CHARS = 65_536         # longer lines are skipped as unparseable (rsyslog's default limit is 8 KB)
 
 _SSH_AUTH = re.compile(
     r"^(?P<result>Failed|Accepted) (?P<method>\S+) for (?:(?P<invalid>invalid user) )?"
@@ -39,9 +49,9 @@ _SSH_PAM_FAIL = re.compile(
 # leading reason ("2 incorrect password attempts", "user NOT in sudoers") means sudo refused the
 # command even though the COMMAND= it would have run is still printed.
 _SUDO_LINE = re.compile(r"^(?P<user>\S+)\s+:\s+(?P<rest>.*)$")
-_SUDO_KV = re.compile(r"\b([A-Z]+)=(.*?) ; ")
+_SUDO_PAIR = re.compile(r"^([A-Z]+)=(.*)$", re.S)
 _SUDO_TAIL = re.compile(r" ; (?:SIGNAL|EXIT)=")
-_SUDO_FIRST_KEY = re.compile(r"\b[A-Z]+=")
+
 _USERADD = re.compile(
     r"^new user: name=(?P<name>[^,]+), UID=(?P<uid>\d+), GID=\d+, "
     r"home=(?P<home>[^,]*), shell=(?P<shell>[^,]*)"
@@ -93,8 +103,16 @@ def _extract(program, message):
         m = _SUDO_LINE.match(message)
         if m and "COMMAND=" in m["rest"]:
             head, _, command = m["rest"].partition("COMMAND=")
-            kv = dict(_SUDO_KV.findall(head))
-            reason = _SUDO_FIRST_KEY.split(head, maxsplit=1)[0].strip(" ;")
+            # one linear pass over " ; "-separated parts; nothing is truncated, so a long PWD cannot
+            # push USER= out of view. (sudo does not escape " ; " in PWD/ENV values, so a forged
+            # " ; USER=x" there can still confuse this and any other KEY=value parser.)
+            parts = [part for part in head.split(" ; ") if part.strip()]
+            kv = {}
+            for part in parts:
+                pair = _SUDO_PAIR.match(part)
+                if pair:
+                    kv[pair[1]] = pair[2]
+            reason = parts[0] if parts and not _SUDO_PAIR.match(parts[0]) else ""
             out["user"] = m["user"]
             out["sudo_outcome"] = "denied" if reason else "executed"
             out["sudo_command"] = _SUDO_TAIL.split(command)[0]
@@ -133,6 +151,11 @@ _EXPECTED = {
 }
 
 
+def _clamp_leap_second(hms):
+    """Linux can log 23:59:60 on a leap second; datetime cannot represent it."""
+    return hms[:-2] + "59" if hms.endswith(":60") else hms
+
+
 def parse_line(line, year=None):
     """Return an Event, or None if the line has neither supported envelope.
 
@@ -141,10 +164,15 @@ def parse_line(line, year=None):
     repeat_count; parse_lines expands it.
     """
     text = line.rstrip("\n")
+    if len(text) > MAX_LINE_CHARS:
+        return None
     m = _ENVELOPE_ISO.match(text)
     if m:
+        tz = m["tz"] or "+00:00"
+        tz = "+00:00" if tz == "Z" else (tz if ":" in tz else f"{tz[:3]}:{tz[3:]}")
+        frac = (m["frac"] or "0")[:6].ljust(6, "0")   # fromisoformat on 3.10 needs 3 or 6 digits
         try:
-            ts = datetime.fromisoformat(m["iso"].replace("Z", "+00:00"))
+            ts = datetime.fromisoformat(f"{m['date']}T{_clamp_leap_second(m['hms'])}.{frac}{tz}")
         except ValueError:
             return None
         ts = ts.astimezone(timezone.utc).replace(tzinfo=None)
@@ -155,7 +183,7 @@ def parse_line(line, year=None):
         if year is None:
             raise ValueError("RFC 3164 timestamps carry no year; pass year= (CLI: --year)")
         try:
-            ts = datetime.strptime(f"{year} {m['mon']} {m['day']} {m['hms']}", "%Y %b %d %H:%M:%S")
+            ts = datetime.strptime(f"{year} {m['mon']} {m['day']} {_clamp_leap_second(m['hms'])}", "%Y %b %d %H:%M:%S")
         except ValueError:
             return None
     message = m["message"]
@@ -180,9 +208,11 @@ def parse_lines(lines, year=None):
 
     Blank lines and '#' comment lines are ignored and not counted as skipped. A
     "message repeated N times" line becomes N events (the suppressed repeats, at the time
-    of the summary line).
+    of the summary line), with N clamped to 1..MAX_REPEAT and the total extra events limited
+    to MAX_EXPANDED_EVENTS. Lines over MAX_LINE_CHARS, and summaries past the budget, count as
+    skipped.
     """
-    events, skipped = [], 0
+    events, skipped, extra_used = [], 0, 0
     for line in lines:
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -190,6 +220,13 @@ def parse_lines(lines, year=None):
         if ev is None:
             skipped += 1
             continue
-        n = int(ev.fields.get("repeat_count", 1))
-        events.extend(copy.deepcopy(ev) for _ in range(n))
+        n = min(max(int(ev.fields.get("repeat_count", 1)), 1), MAX_REPEAT)
+        if extra_used + n - 1 > MAX_EXPANDED_EVENTS:
+            skipped += 1          # loud (it is in the unparseable count), never a silent truncation
+            continue
+        extra_used += n - 1
+        if "repeat_count" in ev.fields:
+            ev.fields["repeat_count"] = str(n)     # the count actually expanded, not the claimed one
+        events.append(ev)
+        events.extend(Event(ev.time, ev.raw, dict(ev.fields)) for _ in range(n - 1))
     return events, skipped
