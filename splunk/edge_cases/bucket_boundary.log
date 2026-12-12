@@ -1,0 +1,5 @@
+2026-10-30T10:01:50.100000+00:00 detlab-edge sshd[2001]: Failed password for invalid user admin from 198.51.100.7 port 40100 ssh2
+2026-10-30T10:01:55.100000+00:00 detlab-edge sshd[2003]: Failed password for invalid user oracle from 198.51.100.7 port 40102 ssh2
+2026-10-30T10:02:00.100000+00:00 detlab-edge sshd[2005]: Failed password for invalid user test from 198.51.100.7 port 40104 ssh2
+2026-10-30T10:02:05.100000+00:00 detlab-edge sshd[2007]: Failed password for invalid user pi from 198.51.100.7 port 40106 ssh2
+2026-10-30T10:02:10.100000+00:00 detlab-edge sshd[2009]: Failed password for invalid user git from 198.51.100.7 port 40108 ssh2

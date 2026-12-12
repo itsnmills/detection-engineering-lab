@@ -1,0 +1,15 @@
+{
+  "_comment": "Hand-written brute-force edge cases. 'lab' is what detlab's sliding-window matcher raises (checked by tests/run_tests.py). The other keys are the rows each Splunk query returns (checked by splunk/run_splunk_check.sh). Any query not listed must return 0 rows.",
+  "files": {
+    "bucket_boundary.log": {
+      "why": "5 failures in 20 seconds that straddle 10:02:00. bin _time span=2m puts 2 in one bucket and 3 in the next.",
+      "lab": {"SSH Password Brute Force From One Source": 1},
+      "splunk": {"converted/lnx_auth_ssh_brute_force": 0, "tuned/lnx_auth_ssh_brute_force": 1}
+    },
+    "repeated_summary.log": {
+      "why": "One failure plus rsyslog's 'message repeated 5 times' summary: 6 failures on 2 lines. The same two-line pattern is in captures/raw/default/ssh_bruteforce.log at 02:27:10 and 02:27:26.",
+      "lab": {"SSH Password Brute Force From One Source": 1},
+      "splunk": {"converted/lnx_auth_ssh_brute_force": 0, "tuned/lnx_auth_ssh_brute_force": 1}
+    }
+  }
+}

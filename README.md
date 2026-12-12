@@ -1,14 +1,15 @@
 # detection-engineering-lab
 
 Five Sigma detection rules for Linux `auth.log`, each mapped to a MITRE ATT&CK technique and tested with malicious, benign and known-miss samples.
-A scripted attack simulation checked against a ground-truth file shows the rules firing end to end, and a pySigma pipeline converts them to Splunk SPL.
+A scripted attack simulation checked against a ground-truth file shows the rules firing end to end, and a pySigma pipeline converts them to Splunk SPL, which I then ran on a real (throwaway) Splunk instance.
 I built it to practise the full detection-engineering loop. The test suite runs offline with Python 3 and PyYAML, no root. The rules were also checked against logs captured from real OpenSSH, sudo and shadow-utils in throwaway Docker containers, which found real bugs in my first version (see [Validation against real logs](#validation-against-real-logs)).
 
 > **Scope, stated plainly.** The attack simulation is synthetic: a script writes the log lines. I wrote
 > both the rules and that attack, so "5 of 5 attack steps detected" proves the pipeline works end to end,
 > not that the rules would catch a real intruder. The real-log validation covers **one OS image**
-> (Ubuntu 24.04) in a lab, not a production host. The converted Splunk queries have **not been run on a
-> Splunk instance**. See [Limitations](#limitations).
+> (Ubuntu 24.04) in a lab, not a production host. The Splunk run uses **my own field extractions** on a
+> single throwaway instance loaded with those same captures, not a production Splunk with the official Linux
+> add-on. See [Limitations](#limitations).
 
 ## At a glance
 
@@ -18,12 +19,15 @@ I built it to practise the full detection-engineering loop. The test suite runs 
 - **14 test sample files:** 5 `malicious.log`, 5 `benign.log` and 4 `known_misses.log` (documented blind spots)
 - **Simulation:** 6 alerts on an 88-line synthetic `web01` log. 5 of 5 attack steps detected, 1 false positive (an admin's `sudo -i`, predicted in the rule's false-positive notes), 0 unparseable lines, 0 extraction gaps
 - **Real-log validation:** 8 captures (584 lines) from real OpenSSH 9.6p1 / sudo 1.9.15p5 on Ubuntu 24.04, in two timestamp formats; they exposed 4 real bugs, all fixed and now regression-tested
-- **Splunk conversion:** all 5 rules convert with pySigma, but the queries have not been run on Splunk
+- **Splunk conversion:** all 5 rules convert with pySigma
+- **Splunk run:** on Splunk 10.0.13 the converted queries return the same alerts as the matcher on all 8 captures, and my
+  field extractions match the parser on all 591 lines. Two hand-written edge cases confirm that the converted brute-force
+  query misses bursts the matcher catches; a hand-fixed query catches both (see [Running the queries in Splunk](#running-the-queries-in-splunk))
 
 ## Test output
 
 Output of `SIGMA=.venv/bin/sigma PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py`, with sigma-cli installed from
-`requirements-dev.txt`. Without sigma-cli, section 6 prints `SKIP` and the final line says so. The six sections are
+`requirements-dev.txt`. Without sigma-cli, section 6 prints `SKIP` and the final line says so. The seven sections are
 described under [Tests](#tests).
 
 ```
@@ -106,6 +110,11 @@ described under [Tests](#tests).
   PASS  conversion/splunk/lnx_auth_sudo_root_shell.spl equals a fresh conversion
   PASS  conversion/splunk/lnx_auth_user_added_to_admin_group.spl equals a fresh conversion
 
+== 7. Splunk edge cases, matcher side (see splunk/edge_cases/expected.json)
+  PASS  every edge-case log has expectations (2 files)
+  PASS  bucket_boundary.log: the sliding-window matcher raises {'SSH Password Brute Force From One Source': 1}
+  PASS  repeated_summary.log: the sliding-window matcher raises {'SSH Password Brute Force From One Source': 1}
+
 ALL CHECKS PASSED
 ```
 
@@ -139,6 +148,11 @@ One scripted intrusion from `203.0.113.50` (a documentation-range address) hidde
 | `.github/workflows/ci.yml` | CI: the test suite on Python 3.10 and 3.12, plus a job with `sigma-cli` that runs the conversion checks and fails if `conversion/` drifts |
 | `pipelines/` | pySigma processing pipeline mapping the lab's field names to a Splunk schema |
 | `conversion/splunk/` | The SPL that `sigma convert` generates from the rules |
+| `splunk/TA-detlab-linux-auth/` | A small Splunk app with search-time field extractions that give `linux_secure` events the field names the converted queries use |
+| `splunk/run_splunk_check.sh` | Runs every query on a throwaway Splunk container and compares the results (`splunk_query.py` runs inside it, `compare.py` outside) |
+| `splunk/tuned/` | Hand-fixed SPL for the problems the Splunk run found |
+| `splunk/edge_cases/` | Two hand-written brute-force logs and their expected results |
+| `splunk/last_run.txt` | Output of the last Splunk run |
 
 ## Setup
 
@@ -148,6 +162,7 @@ make test                                      # or: python3 tests/run_tests.py
 make simulate                                  # regenerate the simulation outputs
 make detect LOG=/path/to/auth.log              # run the rules on your own log (YEAR in the Makefile is only used for RFC 3164 timestamps)
 bash captures/run_capture.sh                   # optional: regenerate the real captures (needs Docker; builds and removes detlab-* containers)
+make splunk                                    # optional: run the queries on a throwaway Splunk (needs Docker, ~3 GB RAM, 2 GB image)
 
 # Optional: Sigma validation and Splunk conversion (pinned versions)
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -240,7 +255,7 @@ time.
 $ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (the conversion section needs sigma-cli, see Setup)
 ```
 
-`run_tests.py` runs six groups of checks and exits non-zero on any failure:
+`run_tests.py` runs seven groups of checks and exits non-zero on any failure:
 
 1. **Engine and parser unit tests** (40): modifiers, case sensitivity, `null`, `and/or/not`, `1 of x*`, unsupported syntax
    failing loudly, both timestamp envelopes and their offset forms, `message repeated` expansion and its bounds, oversize
@@ -262,6 +277,9 @@ $ python3 tests/run_tests.py          # last run: ALL CHECKS PASSED (the convers
    captures, review every new alert and update `expected_alerts.json`; the test is meant to fail until you do.
 6. **Splunk conversion** (needs sigma-cli): `sigma check` reports no errors and `sigma convert` reproduces the committed
    SPL. If sigma-cli is not installed this section prints `SKIP` and the final line says what was skipped.
+7. **Splunk edge cases, matcher side**: the two logs in `splunk/edge_cases/` must raise the alerts listed under `lab` in
+   `expected.json`. The Splunk side of the same file is checked by `make splunk`, which is not part of this suite
+   because it needs Docker and a 2 GB image.
 
 **Extraction gaps.** "0 unparseable lines" only proves the syslog envelope parsed. A line like a `sudo ... COMMAND=` can
 parse as syslog yet yield no rule fields if a regex misses it, and the rule then silently never fires. The parser
@@ -380,19 +398,59 @@ sourcetype="linux_secure" app="sshd" action="failure" (auth_method IN ("password
 
 Things to know before trusting these queries:
 
-- **Not run on Splunk.** I had no Splunk instance. The queries are the converter's output, read by me for shape; their
-  syntax and behavior on real data are unverified.
-- **Assumed schema.** Only the three renamed fields have CIM-style analogs. `auth_method`, `sudo_command`, `sudo_outcome`,
-  `group_name`, `new_user_shell` and the rest keep the lab's names and would need search-time field extractions equivalent to the
-  regexes in `detlab/parser.py`. I did not write those extractions, and I did not check the names against Splunk's
-  Linux add-on.
+- **They need field extractions.** Only the three renamed fields have CIM-style analogs. `auth_method`, `sudo_command`,
+  `sudo_outcome`, `group_name`, `new_user_shell` and the rest keep the lab's names, so Splunk only has them if something
+  extracts them. I wrote that in `splunk/TA-detlab-linux-auth` (next section). I did not check the names against
+  Splunk's official Linux add-on.
 - **The correlation window is not the same.** The backend's own description of its `stats` method is "static time
-  window". `bin _time span=2m` makes fixed 2-minute buckets, while this repo's matcher uses a sliding window. Five failures
-  at 10:01:50, 10:01:55, 10:02:00, 10:02:05 and 10:02:10 alert here (there is a unit test for it) but split 2 + 3 across
-  Splunk's buckets and would be missed (I computed that split in Python; I did not run it on Splunk). Splunk also returns one
-  row per bucket, not one alert per burst.
+  window". `bin _time span=2m` makes fixed 2-minute buckets, while this repo's matcher uses a sliding window, and the
+  query counts lines, not failures. Both cause missed bursts on real Splunk (next section).
 - **Convert the directory, not single files.** The correlation rule references its building block by name, and
   `sigma convert` could not resolve it when I passed the two files separately.
+
+## Running the queries in Splunk
+
+`make splunk` (`splunk/run_splunk_check.sh`) starts `splunk/splunk:10.0.13` in Docker with no network and a random
+admin password that only exists inside the container. It installs `splunk/TA-detlab-linux-auth`, loads the 8 real
+captures and the 2 edge-case logs as `sourcetype=linux_secure`, runs every query in `conversion/splunk/` and
+`splunk/tuned/` against each file, then deletes the container. `splunk/compare.py` checks three things. The full output
+of the last run is in [`splunk/last_run.txt`](splunk/last_run.txt).
+
+1. **Fields.** For every one of the 591 lines, the fields Splunk extracted must equal what `detlab/parser.py` extracts.
+   They do. Getting there found one bug in my extractions: Splunk trims trailing spaces from extracted values, so
+   `USER=root ; ` became `USER=root ;` and my first regex returned `root ;`. The sudo rule then matched nothing.
+2. **Real captures.** Each converted query must return as many rows as the matcher raises alerts. All 12 counts match
+   (for example 7 root shells and 3 new users in each timestamp format), and the tuned query below matches too.
+3. **Edge cases.** Two short logs I wrote to test the two problems predicted above:
+
+| Log | What is in it | Matcher | Converted query | Tuned query |
+|---|---|---|---|---|
+| `bucket_boundary.log` | 5 failures from 10:01:50 to 10:02:10 | 1 alert | **0** (2 + 3 split across buckets) | 1 |
+| `repeated_summary.log` | 1 failure, then `message repeated 5 times: [ Failed password ...]` | 1 alert (6 failures) | **0** (counts 2 lines) | 1 |
+
+The second one is not made up: the same two-line pattern is in `captures/raw/default/ssh_bruteforce.log` at 02:27:10 and
+02:27:26. Ubuntu's rsyslog collapses repeated identical lines by default, and sshd repeats the same line for each retry
+on one connection. So an attacker who stays on one connection and uses all of `MaxAuthTries` shows up as two lines.
+
+`splunk/tuned/lnx_auth_ssh_brute_force.spl` is my fix. It counts `repeat_count` instead of lines, uses `streamstats
+time_window=2m` as a sliding window, and alerts only when a source first crosses the threshold, the same re-arm logic as
+the matcher. On the real brute-force capture it raises one alert (the converted query also raises one there, because that
+attack had enough other failures in the same bucket):
+
+```
+sourcetype="linux_secure" app="sshd" action="failure" (auth_method IN ("password", "keyboard-interactive/pam"))
+| eval failures=coalesce(repeat_count, 1)
+| sort 0 _time
+| streamstats time_window=2m sum(failures) as event_count by host src
+| eval over=if(event_count>=5, 1, 0)
+| streamstats current=f window=1 last(over) as prev_over by host src
+| where over=1 AND (isnull(prev_over) OR prev_over=0)
+| table _time host src event_count
+```
+
+Two Splunk details cost me time and are handled in the script: the image rebuilds `/opt/splunk/etc` from
+`/opt/splunk-etc` on first start (an app copied into `etc/apps` disappears), and right after a oneshot upload, `tstats`
+counted the ISO-8601 files a little before event searches returned them, so the script waits on an event search instead.
 
 ## The matcher
 
@@ -413,7 +471,9 @@ in the window at the moment of the alert.
   not run these rules on a production host or a long-running log.
 - Counting rules treat each parsed line as one failure, so a keyboard-interactive login counts up to three times, and
   `message repeated` summaries are timestamped at the summary line, not at the original attempts.
-- The Splunk conversion is unexecuted and uses an assumed schema (above). No other backend was tried.
+- The Splunk run is one throwaway Splunk 10.0.13 instance, my own field extractions, and the same lab captures the
+  matcher was tuned on. It shows the queries and extractions agree with the matcher, not that they hold up on a busy
+  production index. The tuned query is checked against 10 files only. No other backend was tried.
 - RFC 3164 lines have no year or timezone: the year comes from the command line and the time is used as written. ISO-8601
   timestamps (`Z`, `+00:00` or `+0000`) are normalized to UTC, and one with no offset is read as UTC. journald (binary)
   logs are not read.

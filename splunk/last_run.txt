@@ -1,0 +1,37 @@
+Splunk 10.0.13, 591 lines indexed from 10 files
+
+== 1. Fields: TA-detlab-linux-auth vs detlab/parser.py
+  PASS  captures/raw/default/accounts.log: 25 of 25 lines extract the same fields
+  PASS  captures/raw/default/ssh_bruteforce.log: 105 of 105 lines extract the same fields
+  PASS  captures/raw/default/ssh_logins.log: 30 of 30 lines extract the same fields
+  PASS  captures/raw/default/sudo.log: 132 of 132 lines extract the same fields
+  PASS  captures/raw/traditional/accounts.log: 25 of 25 lines extract the same fields
+  PASS  captures/raw/traditional/ssh_bruteforce.log: 105 of 105 lines extract the same fields
+  PASS  captures/raw/traditional/ssh_logins.log: 30 of 30 lines extract the same fields
+  PASS  captures/raw/traditional/sudo.log: 132 of 132 lines extract the same fields
+  PASS  splunk/edge_cases/bucket_boundary.log: 5 of 5 lines extract the same fields
+  PASS  splunk/edge_cases/repeated_summary.log: 2 of 2 lines extract the same fields
+
+== 2. Real captures: Splunk rows vs captures/expected_alerts.json
+  PASS  captures/raw/default/accounts.log: converted/lnx_auth_local_user_created: Splunk 3, expected 3
+  PASS  captures/raw/default/accounts.log: converted/lnx_auth_user_added_to_admin_group: Splunk 3, expected 3
+  PASS  captures/raw/default/ssh_bruteforce.log: converted/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+  PASS  captures/raw/default/ssh_bruteforce.log: converted/lnx_auth_ssh_root_password_login: Splunk 1, expected 1
+  PASS  captures/raw/default/ssh_bruteforce.log: tuned/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+  PASS  captures/raw/default/ssh_logins.log: converted/lnx_auth_ssh_root_password_login: Splunk 1, expected 1
+  PASS  captures/raw/default/sudo.log: converted/lnx_auth_sudo_root_shell: Splunk 7, expected 7
+  PASS  captures/raw/traditional/accounts.log: converted/lnx_auth_local_user_created: Splunk 3, expected 3
+  PASS  captures/raw/traditional/accounts.log: converted/lnx_auth_user_added_to_admin_group: Splunk 3, expected 3
+  PASS  captures/raw/traditional/ssh_bruteforce.log: converted/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+  PASS  captures/raw/traditional/ssh_bruteforce.log: converted/lnx_auth_ssh_root_password_login: Splunk 1, expected 1
+  PASS  captures/raw/traditional/ssh_bruteforce.log: tuned/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+  PASS  captures/raw/traditional/ssh_logins.log: converted/lnx_auth_ssh_root_password_login: Splunk 1, expected 1
+  PASS  captures/raw/traditional/sudo.log: converted/lnx_auth_sudo_root_shell: Splunk 7, expected 7
+
+== 3. Edge cases: Splunk rows vs splunk/edge_cases/expected.json
+  PASS  splunk/edge_cases/bucket_boundary.log: converted/lnx_auth_ssh_brute_force: Splunk 0, expected 0
+  PASS  splunk/edge_cases/bucket_boundary.log: tuned/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+  PASS  splunk/edge_cases/repeated_summary.log: converted/lnx_auth_ssh_brute_force: Splunk 0, expected 0
+  PASS  splunk/edge_cases/repeated_summary.log: tuned/lnx_auth_ssh_brute_force: Splunk 1, expected 1
+
+ALL SPLUNK CHECKS PASSED

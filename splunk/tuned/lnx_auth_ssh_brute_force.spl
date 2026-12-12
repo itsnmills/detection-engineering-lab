@@ -1,0 +1,8 @@
+sourcetype="linux_secure" app="sshd" action="failure" (auth_method IN ("password", "keyboard-interactive/pam"))
+| eval failures=coalesce(repeat_count, 1)
+| sort 0 _time
+| streamstats time_window=2m sum(failures) as event_count by host src
+| eval over=if(event_count>=5, 1, 0)
+| streamstats current=f window=1 last(over) as prev_over by host src
+| where over=1 AND (isnull(prev_over) OR prev_over=0)
+| table _time host src event_count

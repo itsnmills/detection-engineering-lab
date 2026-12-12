@@ -302,6 +302,23 @@ def conversion_tests():
         check(fresh.get(name) == old[name], f"conversion/splunk/{name} equals a fresh conversion")
 
 
+# 7 ---------------------------------------------------------------------
+def edge_case_tests():
+    section("7. Splunk edge cases, matcher side (see splunk/edge_cases/expected.json)")
+    expected = json.loads((ROOT / "splunk" / "edge_cases" / "expected.json").read_text())["files"]
+    on_disk = sorted(p.name for p in (ROOT / "splunk" / "edge_cases").glob("*.log"))
+    check(on_disk == sorted(expected), f"every edge-case log has expectations ({len(on_disk)} files)",
+          f"on disk: {on_disk}\nexpected: {sorted(expected)}")
+    for name in sorted(expected):
+        res = run(RULES, [ROOT / "splunk" / "edge_cases" / name], YEAR)
+        got = {}
+        for a in res.alerts:
+            got[a.rule_title] = got.get(a.rule_title, 0) + 1
+        check(res.skipped == 0 and res.gaps == 0 and got == expected[name]["lab"],
+              f"{name}: the sliding-window matcher raises {expected[name]['lab']}",
+              f"got {got}, skipped {res.skipped}, gaps {res.gaps}")
+
+
 def main():
     engine_tests()
     lint()
@@ -309,6 +326,7 @@ def main():
     simulation_tests()
     capture_tests()
     conversion_tests()
+    edge_case_tests()
     print()
     if failures:
         print(f"FAILED: {len(failures)} check(s)")
